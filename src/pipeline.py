@@ -27,12 +27,11 @@ async def _process_company(db, company, use_serpapi: bool) -> None:
         industry=company.industry, location=company.location, source=company.source,
     )
     try:
-        enriched = await enrich(company, use_serpapi=use_serpapi)
+        enriched, er = await enrich(company, use_serpapi=use_serpapi)
         await upsert_enriched(db, company_id, enriched)
-        signals = detect(enriched)
+        signals, signal_details = detect(enriched, er)
         await upsert_signals(db, company_id, signals)
-        lead = score(enriched, signals)
-        # Generate real AI summary if OpenAI key is set
+        lead = score(enriched, signals, signal_details)
         lead.ai_summary = await generate_summary(enriched, signals, lead.score, lead.category.value)
         await upsert_scored_lead(db, company_id, lead)
         await push_lead(lead)

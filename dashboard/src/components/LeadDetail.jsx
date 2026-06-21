@@ -63,16 +63,40 @@ export default function LeadDetail({ lead, onClose }) {
             </div>
           )}
 
-          {/* Signals */}
+          {/* Signals with Evidence */}
           <div className="rounded-xl p-4 border" style={{ borderColor: "var(--border)", background: "var(--bg-secondary)" }}>
-            <div className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: "var(--text-muted)" }}>Buying Signals</div>
-            {signals.length ? (
-              <div className="flex flex-wrap gap-2">
-                {signals.map(s => (
-                  <span key={s} style={{ background: "var(--signal-bg)", color: "var(--signal-text)", padding: "4px 12px", borderRadius: 6, fontSize: 12, fontWeight: 600 }}>{s}</span>
-                ))}
-              </div>
-            ) : <span className="text-sm" style={{ color: "var(--text-muted)" }}>No signals detected yet</span>}
+            <div className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: "var(--text-muted)" }}>Signal Breakdown</div>
+            <div className="space-y-3">
+              {(lead.signal_details && lead.signal_details.length > 0)
+                ? lead.signal_details.map((sd) => (
+                  <div key={sd.signal} className="rounded-lg p-3 border" style={{ borderColor: "var(--border)", background: "var(--bg-card)" }}>
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-xs font-semibold" style={{ color: sd.triggered ? "var(--accent)" : "var(--text-muted)" }}>
+                        {sd.triggered ? "✓" : "✗"} {sd.signal.replace("_", " ").toUpperCase()}
+                      </span>
+                      <span className="text-xs font-bold" style={{ color: sd.triggered ? "#16a34a" : "var(--text-muted)" }}>
+                        {sd.triggered ? `+${sd.score_contribution}` : "+0"}
+                      </span>
+                    </div>
+                    <p className="text-xs leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+                      {sd.evidence || "No data"}
+                    </p>
+                    {sd.source_url && (
+                      <a href={sd.source_url} target="_blank" rel="noreferrer" className="text-[10px] mt-1 inline-block text-indigo-500 hover:underline">
+                        View source →
+                      </a>
+                    )}
+                  </div>
+                ))
+                : signals.length ? (
+                  <div className="flex flex-wrap gap-2">
+                    {signals.map(s => (
+                      <span key={s} style={{ background: "var(--signal-bg)", color: "var(--signal-text)", padding: "4px 12px", borderRadius: 6, fontSize: 12, fontWeight: 600 }}>{s}</span>
+                    ))}
+                  </div>
+                ) : <span className="text-sm" style={{ color: "var(--text-muted)" }}>No signals detected yet</span>
+              }
+            </div>
           </div>
 
           {/* Feedback */}

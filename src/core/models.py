@@ -44,12 +44,21 @@ class Signals(BaseModel):
     running_ads: bool = False
 
 
+class SignalEvidence(BaseModel):
+    signal: str
+    triggered: bool
+    score_contribution: int
+    evidence: str
+    source_url: Optional[str] = None
+
+
 class ScoredLead(BaseModel):
     company: EnrichedCompany
     signals: Signals
     score: int
     category: LeadCategory
     ai_summary: Optional[str] = None
+    signal_details: list[SignalEvidence] = []
     scored_at: datetime = datetime.utcnow()
 
 

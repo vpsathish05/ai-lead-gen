@@ -2,7 +2,7 @@
 Stage 4 — Score
 Calculate purchase-intent score and assign lead category.
 """
-from src.core.models import EnrichedCompany, LeadCategory, Signals, ScoredLead
+from src.core.models import EnrichedCompany, LeadCategory, Signals, ScoredLead, SignalEvidence
 from src.core.config import settings
 from src.core.logging import logger
 
@@ -27,7 +27,7 @@ def _ai_summary(company: EnrichedCompany, signals: Signals, score: int) -> str:
     )
 
 
-def score(company: EnrichedCompany, signals: Signals) -> ScoredLead:
+def score(company: EnrichedCompany, signals: Signals, signal_details: list[SignalEvidence] | None = None) -> ScoredLead:
     pts = 0
     if signals.hiring:
         pts += WEIGHTS["hiring"]
@@ -57,6 +57,7 @@ def score(company: EnrichedCompany, signals: Signals) -> ScoredLead:
         score=pts,
         category=category,
         ai_summary=_ai_summary(company, signals, pts),
+        signal_details=signal_details or [],
     )
     logger.info("scored", company=company.name, score=pts, category=category)
     return lead

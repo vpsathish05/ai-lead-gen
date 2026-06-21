@@ -67,6 +67,8 @@ async def upsert_signals(db: AsyncSession, company_id: int, signals: Signals) ->
 
 
 async def upsert_scored_lead(db: AsyncSession, company_id: int, lead: ScoredLead) -> None:
+    import json
+    details_json = json.dumps([d.model_dump() for d in lead.signal_details]) if lead.signal_details else None
     stmt = (
         insert(ScoredLeadRow)
         .values(
@@ -74,10 +76,11 @@ async def upsert_scored_lead(db: AsyncSession, company_id: int, lead: ScoredLead
             score=lead.score,
             category=lead.category.value,
             ai_summary=lead.ai_summary,
+            signal_details=details_json,
         )
         .on_conflict_do_update(
             index_elements=["company_id"],
-            set_=dict(score=lead.score, category=lead.category.value, ai_summary=lead.ai_summary),
+            set_=dict(score=lead.score, category=lead.category.value, ai_summary=lead.ai_summary, signal_details=details_json),
         )
     )
     await db.execute(stmt)

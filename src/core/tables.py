@@ -55,8 +55,9 @@ class ScoredLeadRow(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     company_id: Mapped[int] = mapped_column(ForeignKey("companies.id"), unique=True, nullable=False)
     score: Mapped[int] = mapped_column(Integer, nullable=False)
-    category: Mapped[str] = mapped_column(String(10), nullable=False)  # hot/warm/cold
+    category: Mapped[str] = mapped_column(String(10), nullable=False)
     ai_summary: Mapped[str | None] = mapped_column(Text)
+    signal_details: Mapped[str | None] = mapped_column(Text)  # JSON string
     scored_at: Mapped[datetime] = mapped_column(DateTime, default=_now)
 
 

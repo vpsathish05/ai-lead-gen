@@ -8,6 +8,13 @@ router = APIRouter(prefix="/leads", tags=["leads"])
 
 
 def _lead_dict(c, e, sig, sl) -> dict:
+    import json
+    signal_details = []
+    if sl and sl.signal_details:
+        try:
+            signal_details = json.loads(sl.signal_details)
+        except (json.JSONDecodeError, TypeError):
+            pass
     return {
         "id": c.id,
         "name": c.name,
@@ -19,6 +26,7 @@ def _lead_dict(c, e, sig, sl) -> dict:
         "category": sl.category if sl else None,
         "ai_summary": sl.ai_summary if sl else None,
         "scored_at": sl.scored_at.isoformat() if sl and sl.scored_at else None,
+        "signal_details": signal_details,
         "signals": {
             "hiring": sig.hiring if sig else False,
             "funding": sig.funding if sig else False,
