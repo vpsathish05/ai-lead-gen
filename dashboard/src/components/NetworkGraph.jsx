@@ -127,8 +127,8 @@ export default function NetworkGraph({ leads }) {
       <ForceGraph2D
         ref={fgRef}
         graphData={graphData}
-        width={460}
-        height={280}
+        width={960}
+        height={320}
         backgroundColor="transparent"
         nodeCanvasObject={paintNode}
         nodePointerAreaPaint={(node, color, ctx) => {

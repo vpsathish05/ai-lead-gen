@@ -44,7 +44,7 @@ export default function App() {
           <p className="text-sm mt-1" style={{ color: "var(--text-muted)" }}>Real-time overview of your AI-discovered leads across India</p>
         </div>
 
-        <StatsBar stats={stats} />
+        <StatsBar stats={stats} noWebsiteCount={leads.filter(l => !l.website).length} />
 
         {/* Charts row */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
@@ -53,30 +53,9 @@ export default function App() {
           <ScoreHistogram distribution={stats?.score_distribution} />
         </div>
 
-        {/* Network graph */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
+        {/* Network graph - full width */}
+        <div className="mb-6">
           <NetworkGraph leads={leads} />
-          <div className="rounded-xl border p-5" style={{ background: "var(--bg-card)", borderColor: "var(--border)" }}>
-            <h3 className="text-xs font-semibold uppercase tracking-wider mb-4" style={{ color: "var(--text-muted)" }}>Pipeline Funnel</h3>
-            <div className="space-y-3">
-              {[
-                { label: "Discovered", value: stats?.total_companies || 0, color: "#6366f1", width: "100%" },
-                { label: "With Website", value: leads.filter(l => l.website).length, color: "#0891b2", width: `${stats?.total_companies ? (leads.filter(l => l.website).length / stats.total_companies * 100) : 0}%` },
-                { label: "Qualified (WARM+HOT)", value: (stats?.by_category?.warm || 0) + (stats?.by_category?.hot || 0), color: "#f59e0b", width: `${stats?.total_companies ? (((stats?.by_category?.warm || 0) + (stats?.by_category?.hot || 0)) / stats.total_companies * 100) : 0}%` },
-                { label: "Hot Leads", value: stats?.by_category?.hot || 0, color: "#ef4444", width: `${stats?.total_companies ? ((stats?.by_category?.hot || 0) / stats.total_companies * 100) : 0}%` },
-              ].map(({ label, value, color, width }) => (
-                <div key={label}>
-                  <div className="flex justify-between mb-1">
-                    <span className="text-xs font-medium" style={{ color: "var(--text-secondary)" }}>{label}</span>
-                    <span className="text-xs font-bold" style={{ color }}>{value}</span>
-                  </div>
-                  <div className="h-2 rounded-full overflow-hidden" style={{ background: "var(--border)" }}>
-                    <div className="h-full rounded-full transition-all" style={{ width: width || "0%", background: color, minWidth: value > 0 ? "4px" : "0" }}></div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
         </div>
 
         {/* Table controls */}
