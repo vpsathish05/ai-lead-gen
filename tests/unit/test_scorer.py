@@ -10,10 +10,10 @@ def test_no_signals_is_cold(base_company, no_signals):
 
 
 def test_hiring_only_is_warm(base_company):
-    # hiring=30 >= WARM threshold 40? No — 30 < 40 → COLD
+    # hiring=30 >= WARM threshold 30 → WARM
     lead = score(base_company, Signals(hiring=True))
     assert lead.score == WEIGHTS["hiring"]  # 30
-    assert lead.category == LeadCategory.COLD
+    assert lead.category == LeadCategory.WARM
 
 
 def test_hiring_and_seo_is_warm(base_company):

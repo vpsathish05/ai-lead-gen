@@ -31,6 +31,7 @@ class EnrichedCompany(Company):
     linkedin_growth_pct: Optional[float] = None
     social_followers: Optional[int] = None
     is_hiring: Optional[bool] = None
+    is_expanding: Optional[bool] = None
     funding_amount_cr: Optional[float] = None
     has_meta_pixel: Optional[bool] = None
 

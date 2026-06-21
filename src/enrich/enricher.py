@@ -39,8 +39,17 @@ def _has_funding_signal(results: list[dict]) -> tuple[bool, float | None]:
     for r in results:
         text = (r.get("title", "") + " " + r.get("snippet", "")).lower()
         if any(k in text for k in funding_keywords):
-            return True, None  # amount parsing is a TODO
+            return True, None
     return False, None
+
+
+def _has_expansion_signal(results: list[dict]) -> bool:
+    expansion_keywords = {"expansion", "new branch", "new office", "new location", "launches", "expands", "opening", "inaugurated", "new plant", "new facility"}
+    for r in results:
+        text = (r.get("title", "") + " " + r.get("snippet", "")).lower()
+        if any(k in text for k in expansion_keywords):
+            return True
+    return False
 
 
 async def enrich(company: Company, use_serpapi: bool = True) -> EnrichedCompany:
@@ -60,10 +69,11 @@ async def enrich(company: Company, use_serpapi: bool = True) -> EnrichedCompany:
                      "is_hiring": None, "funding_amount_cr": None, "linkedin_growth_pct": None})
         return EnrichedCompany(**data)
 
-    # 2 SerpAPI credits per company (hiring + funding)
+    # 3 SerpAPI credits per company (hiring + funding + expansion)
     is_hiring = False
     funding = False
     funding_cr = None
+    expansion = False
 
     async with httpx.AsyncClient() as client:
         # Credit 1: hiring signal
@@ -73,21 +83,29 @@ async def enrich(company: Company, use_serpapi: bool = True) -> EnrichedCompany:
         except Exception as e:
             logger.warning("hiring_search_failed", company=company.name, error=str(e))
 
-        # Credit 2: funding signal (only if has website — already checked)
+        # Credit 2: funding signal
         try:
             results = await _google_search(client, f'"{company.name}" funding raised investment India')
             funding, funding_cr = _has_funding_signal(results)
         except Exception as e:
             logger.warning("funding_search_failed", company=company.name, error=str(e))
 
+        # Credit 3: expansion signal
+        try:
+            results = await _google_search(client, f'"{company.name}" expansion new branch launches India')
+            expansion = _has_expansion_signal(results)
+        except Exception as e:
+            logger.warning("expansion_search_failed", company=company.name, error=str(e))
+
     data.update({
-        "seo_score": 50,           # baseline: has website
+        "seo_score": 50,
         "mobile_friendly": None,
         "has_meta_pixel": None,
         "is_hiring": is_hiring,
+        "is_expanding": expansion,
         "funding_amount_cr": funding_cr,
         "linkedin_growth_pct": None,
     })
     enriched = EnrichedCompany(**data)
-    logger.info("enriched", company=company.name, is_hiring=is_hiring, funding=funding)
+    logger.info("enriched", company=company.name, is_hiring=is_hiring, funding=funding, expansion=expansion)
     return enriched
