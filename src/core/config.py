@@ -29,9 +29,16 @@ class Settings(BaseSettings):
     # Observability
     SENTRY_DSN: str = ""
 
+    # Notion CRM
+    NOTION_TOKEN: str = ""
+    NOTION_LEADS_DB: str = ""
+
+    # Data sources
+    SERPAPI_KEY: str = ""
+
     # Lead scoring thresholds
-    HOT_LEAD_THRESHOLD: int = 80
-    WARM_LEAD_THRESHOLD: int = 60
+    HOT_LEAD_THRESHOLD: int = 70
+    WARM_LEAD_THRESHOLD: int = 30
 
 
 settings = Settings()

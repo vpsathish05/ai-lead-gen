@@ -39,6 +39,8 @@ _ADAPTERS: list[CRMAdapter] = [
     ZohoAdapter(),
 ]
 
+from src.push.notion import push_to_notion
+
 PUSH_CATEGORIES = {LeadCategory.HOT, LeadCategory.WARM}
 
 
@@ -46,11 +48,19 @@ async def push_lead(lead: ScoredLead) -> None:
     if lead.category not in PUSH_CATEGORIES:
         logger.debug("skipped_push", company=lead.company.name, category=lead.category)
         return
+
+    # Notion (active)
+    try:
+        await push_to_notion(lead)
+    except Exception as e:
+        logger.error("notion_push_failed", company=lead.company.name, error=str(e))
+
+    # CRM adapters (wired when keys are available)
     for adapter in _ADAPTERS:
         try:
             record_id = await adapter.push(lead)
             logger.info("pushed_to_crm", adapter=type(adapter).__name__, record_id=record_id)
         except NotImplementedError:
-            pass  # adapter not yet wired
+            pass
         except Exception as e:
             logger.error("crm_push_failed", adapter=type(adapter).__name__, error=str(e))

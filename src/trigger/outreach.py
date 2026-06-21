@@ -35,7 +35,10 @@ async def _cold_actions(lead: ScoredLead) -> None:
     # TODO: schedule re-evaluation task (weekly)
 
 
-async def record_feedback(company_id: str, converted: bool) -> None:
-    """Write conversion outcome back — used to retrain scoring model."""
-    logger.info("feedback", company_id=company_id, converted=converted)
-    # TODO: persist to feedback table → trigger retraining job
+async def record_feedback(company_id: int, converted: bool, outcome: str | None = None) -> None:
+    """Write conversion outcome — feeds scorer retraining."""
+    from src.core.database import AsyncSessionLocal
+    from src.core.db_ops import insert_feedback
+    async with AsyncSessionLocal() as db:
+        await insert_feedback(db, company_id, converted, outcome)
+    logger.info("feedback_recorded", company_id=company_id, converted=converted, outcome=outcome)

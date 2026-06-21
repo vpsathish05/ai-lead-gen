@@ -2,6 +2,8 @@
 *.pyc
 __pycache__/
 .venv/
+.venv-win/
+node_modules/
 dist/
 *.egg-info/
 .mypy_cache/

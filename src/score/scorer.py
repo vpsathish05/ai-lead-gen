@@ -7,16 +7,17 @@ from src.core.config import settings
 from src.core.logging import logger
 
 WEIGHTS = {
-    "hiring": 20,
+    "hiring": 30,
     "funding": 25,
-    "expansion": 20,
-    "seo_weakness": 15,
+    "expansion": 15,
+    "seo_weakness": 20,
     "running_ads": 10,
-    "linkedin_growth": 10,  # dynamic: proportional to growth %
+    "linkedin_growth": 10,
 }
 
 
 def _ai_summary(company: EnrichedCompany, signals: Signals, score: int) -> str:
+    """Fallback template — real AI summary called async from pipeline."""
     active = [k for k, v in signals.model_dump().items() if v]
     return (
         f"{company.name} shows signals: {', '.join(active) or 'none'}. "

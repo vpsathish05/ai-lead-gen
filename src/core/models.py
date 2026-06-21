@@ -20,6 +20,9 @@ class Company(BaseModel):
     revenue_cr: Optional[float] = None
     source: Optional[str] = None
     created_at: datetime = datetime.utcnow()
+    # source-level signals (populated by discover stage)
+    rating: Optional[float] = None
+    reviews: Optional[int] = None
 
 
 class EnrichedCompany(Company):
@@ -47,3 +50,23 @@ class ScoredLead(BaseModel):
     category: LeadCategory
     ai_summary: Optional[str] = None
     scored_at: datetime = datetime.utcnow()
+
+
+
+from typing import Generic, TypeVar
+
+T = TypeVar("T")
+
+
+class StageResult(BaseModel, Generic[T]):
+    ok: bool
+    data: T | None = None
+    error: str | None = None
+
+    @classmethod
+    def success(cls, data: T) -> "StageResult[T]":
+        return cls(ok=True, data=data)
+
+    @classmethod
+    def failure(cls, error: Exception) -> "StageResult[T]":
+        return cls(ok=False, error=str(error))
