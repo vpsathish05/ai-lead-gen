@@ -7,6 +7,7 @@ import httpx
 from src.core.config import settings
 from src.core.logging import logger
 from src.core.models import Company, EnrichedCompany
+from src.enrich.seo_check import check_seo
 
 SERPAPI = "https://serpapi.com/search"
 
@@ -65,8 +66,8 @@ async def enrich(company: Company, use_serpapi: bool = True) -> EnrichedCompany:
 
     # Has website but serpapi disabled (budget protection)
     if not use_serpapi or not settings.SERPAPI_KEY:
-        data.update({"seo_score": 50, "mobile_friendly": None, "has_meta_pixel": None,
-                     "is_hiring": None, "funding_amount_cr": None, "linkedin_growth_pct": None})
+        seo = await check_seo(company.website)
+        data.update({**seo, "is_hiring": None, "is_expanding": None, "funding_amount_cr": None, "linkedin_growth_pct": None})
         return EnrichedCompany(**data)
 
     # 3 SerpAPI credits per company (hiring + funding + expansion)
@@ -98,9 +99,7 @@ async def enrich(company: Company, use_serpapi: bool = True) -> EnrichedCompany:
             logger.warning("expansion_search_failed", company=company.name, error=str(e))
 
     data.update({
-        "seo_score": 50,
-        "mobile_friendly": None,
-        "has_meta_pixel": None,
+        **(await check_seo(company.website)),
         "is_hiring": is_hiring,
         "is_expanding": expansion,
         "funding_amount_cr": funding_cr,
