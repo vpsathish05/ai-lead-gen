@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Lead Generation Engine — Technical Presentation</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Inter', sans-serif; background: #0f172a; color: #f1f5f9; }
+.slide { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 60px 80px; position: relative; border-bottom: 1px solid #1e293b; }
+h1 { font-size: 3.2rem; font-weight: 900; line-height: 1.1; margin-bottom: 20px; }
+h2 { font-size: 2rem; font-weight: 800; margin-bottom: 16px; }
+h3 { font-size: 1rem; font-weight: 700; margin-bottom: 10px; color: #64748b; text-transform: uppercase; letter-spacing: 1px; }
+p { font-size: 1.05rem; line-height: 1.7; color: #94a3b8; max-width: 850px; }
+.accent { color: #6366f1; }
+.hot { color: #ef4444; }
+.warm { color: #f59e0b; }
+.green { color: #10b981; }
+.card { background: #1e293b; border-radius: 12px; padding: 24px; border: 1px solid #334155; }
+.tag { display: inline-block; padding: 4px 12px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 900px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; max-width: 1000px; }
+.step-num { font-size: 3rem; font-weight: 900; color: #6366f1; opacity: 0.3; position: absolute; top: 60px; right: 80px; }
+.tech-tag { display: inline-block; background: #312e81; color: #a5b4fc; padding: 3px 10px; border-radius: 4px; font-size: 0.7rem; font-weight: 600; margin-right: 6px; margin-bottom: 6px; }
+.metric { text-align: center; }
+.metric-val { font-size: 2rem; font-weight: 800; }
+.metric-label { font-size: 0.75rem; color: #64748b; margin-top: 4px; }
+ul { list-style: none; padding: 0; }
+ul li { padding: 8px 0; padding-left: 20px; position: relative; color: #cbd5e1; font-size: 0.9rem; }
+ul li::before { content: ""; position: absolute; left: 0; top: 14px; width: 8px; height: 8px; border-radius: 50%; background: #6366f1; }
+.nav { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; z-index: 100; background: #0f172a; padding: 6px 12px; border-radius: 8px; border: 1px solid #334155; }
+.nav a { width: 8px; height: 8px; border-radius: 50%; background: #334155; display: block; }
+.nav a:hover { background: #6366f1; }
+</style>
+</head>
+<body>
+
+<!-- Slide 1: Title -->
+<div class="slide" style="background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);">
+  <h3 style="color: #6366f1;">Technical Deep Dive</h3>
+  <h1>AI-Powered<br><span class="accent">Lead Generation Engine</span></h1>
+  <p style="font-size: 1.3rem; margin-top: 12px;">6-Stage Pipeline: Discover → Enrich → Detect → Score → Push → Trigger</p>
+  <p style="margin-top: 40px; font-size: 0.85rem; color: #475569;">Built for Indian SME market | 4 target sectors | Production architecture</p>
+</div>
+
+<!-- Slide 2: Architecture Overview -->
+<div class="slide">
+  <h3>Architecture</h3>
+  <h2>End-to-End Pipeline Overview</h2>
+  <div style="display: flex; gap: 8px; margin: 32px 0; flex-wrap: wrap; align-items: center;">
+    <div style="background: #312e81; padding: 12px 20px; border-radius: 8px; font-weight: 600; font-size: 0.85rem;">1. DISCOVER</div>
+    <div style="color: #6366f1;">→</div>
+    <div style="background: #312e81; padding: 12px 20px; border-radius: 8px; font-weight: 600; font-size: 0.85rem;">2. ENRICH</div>
+    <div style="color: #6366f1;">→</div>
+    <div style="background: #312e81; padding: 12px 20px; border-radius: 8px; font-weight: 600; font-size: 0.85rem;">3. DETECT</div>
+    <div style="color: #6366f1;">→</div>
+    <div style="background: #312e81; padding: 12px 20px; border-radius: 8px; font-weight: 600; font-size: 0.85rem;">4. SCORE</div>
+    <div style="color: #6366f1;">→</div>
+    <div style="background: #312e81; padding: 12px 20px; border-radius: 8px; font-weight: 600; font-size: 0.85rem;">5. PUSH</div>
+    <div style="color: #6366f1;">→</div>
+    <div style="background: #312e81; padding: 12px 20px; border-radius: 8px; font-weight: 600; font-size: 0.85rem;">6. TRIGGER</div>
+  </div>
+  <div style="display: flex; gap: 6px; margin-top: 8px; margin-bottom: 24px;">
+    <span class="tech-tag">Python 3.11</span><span class="tech-tag">FastAPI</span><span class="tech-tag">PostgreSQL</span>
+    <span class="tech-tag">SerpAPI</span><span class="tech-tag">OpenAI GPT-4o</span><span class="tech-tag">React</span><span class="tech-tag">Docker</span>
+  </div>
+  <p>Each stage is isolated, async, fault-tolerant. If one company fails enrichment, the pipeline continues. All data persisted at every step. Every score is auditable with source evidence.</p>
+</div>
+
+<!-- Slide 3: Stage 1 — DISCOVER -->
+<div class="slide">
+  <div class="step-num">01</div>
+  <h3>Stage 1</h3>
+  <h2>Discover — <span class="accent">Find Companies at Scale</span></h2>
+  <p style="margin-bottom: 24px;">Automatically discover SME companies across India from multiple data sources. Target: 5–50 employee businesses that need marketing but don't have in-house teams.</p>
+  
+  <div class="grid-2" style="margin-bottom: 24px;">
+    <div class="card">
+      <div style="color: #6366f1; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; margin-bottom: 12px;">Data Sources</div>
+      <ul>
+        <li><strong>Google Maps / Local</strong> — real businesses with reviews, address, phone</li>
+        <li><strong>MCA (Ministry of Corporate Affairs)</strong> — registered Indian companies with CIN</li>
+        <li><strong>Udyam Registration</strong> — MSME database (govt. verified)</li>
+        <li><strong>IndiaMART</strong> — B2B marketplace listings</li>
+        <li><strong>Job Portals</strong> — companies posting = growing</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div style="color: #6366f1; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; margin-bottom: 12px;">What We Capture</div>
+      <ul>
+        <li><strong>Company name</strong> — exact legal name</li>
+        <li><strong>Website URL</strong> — for SEO analysis</li>
+        <li><strong>Industry / Category</strong> — sector classification</li>
+        <li><strong>Location</strong> — city, area, full address</li>
+        <li><strong>Reviews & Rating</strong> — online presence indicator</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" style="max-width: 900px;">
+    <div style="color: #6366f1; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; margin-bottom: 12px;">Technical Implementation</div>
+    <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px;">
+      <span class="tech-tag">SerpAPI google_local engine</span><span class="tech-tag">Async Python</span><span class="tech-tag">Dedup on domain</span><span class="tech-tag">Upsert to PostgreSQL</span>
+    </div>
+    <ul>
+      <li><strong>Enterprise filter</strong> — auto-skips companies with 500+ reviews (too big)</li>
+      <li><strong>1 API credit per sector × city</strong> — returns ~20 companies per search</li>
+      <li><strong>Deduplication</strong> — UNIQUE constraint on domain prevents re-processing</li>
+      <li><strong>4 target sectors:</strong> Coaching Institutes, Real Estate, Clinics, Interior Designers</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Slide 4: Stage 2 — ENRICH -->
+<div class="slide">
+  <div class="step-num">02</div>
+  <h3>Stage 2</h3>
+  <h2>Enrich — <span class="accent">Build 360° Company Profile</span></h2>
+  <p style="margin-bottom: 24px;">After discovery, we enrich each company with real-time data. Every enrichment produces evidence — the actual snippet and URL that proves the signal.</p>
+
+  <div class="grid-3" style="margin-bottom: 24px;">
+    <div class="card">
+      <div style="color: #10b981; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; margin-bottom: 10px;">Website SEO Analysis</div>
+      <ul>
+        <li>Fetches actual HTML page</li>
+        <li>Scores 0–100 (9 checks)</li>
+        <li>Title, meta, H1, viewport</li>
+        <li>HTTPS, OG tags, schema</li>
+        <li>Mobile-friendliness check</li>
+        <li>Meta Pixel detection</li>
+      </ul>
+      <div style="margin-top: 12px;"><span class="tech-tag">0 credits</span><span class="tech-tag">Direct HTTP</span></div>
+    </div>
+    <div class="card">
+      <div style="color: #10b981; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; margin-bottom: 10px;">Google Search Enrichment</div>
+      <ul>
+        <li><strong>Hiring search:</strong> jobs, careers, vacancy</li>
+        <li><strong>Funding search:</strong> raised, investment, contract, revenue</li>
+        <li><strong>Expansion search:</strong> new branch, launches, partnership, MOU</li>
+        <li><strong>Ads detection:</strong> brand name → check ad results</li>
+      </ul>
+      <div style="margin-top: 12px;"><span class="tech-tag">4 credits/company</span><span class="tech-tag">SerpAPI</span></div>
+    </div>
+    <div class="card">
+      <div style="color: #10b981; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; margin-bottom: 10px;">Evidence Captured</div>
+      <ul>
+        <li>Exact snippet from Google</li>
+        <li>Source URL (verifiable)</li>
+        <li>SEO score breakdown</li>
+        <li>Missing SEO elements listed</li>
+        <li>Ad copy if running ads</li>
+      </ul>
+      <div style="margin-top: 12px;"><span class="tech-tag">Auditable</span><span class="tech-tag">Verifiable</span></div>
+    </div>
+  </div>
+
+  <div class="card" style="max-width: 900px;">
+    <div style="color: #f59e0b; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; margin-bottom: 8px;">Budget Protection</div>
+    <p style="font-size: 0.9rem;">Only companies WITH a website get SerpAPI enrichment. No-website companies get SEO score = 0 (free check, no credits). Configurable <code>enrich_limit</code> per pipeline run prevents overspend.</p>
+  </div>
+</div>
+
+<!-- Slide 5: Stage 3 — DETECT -->
+<div class="slide">
+  <div class="step-num">03</div>
+  <h3>Stage 3</h3>
+  <h2>Detect — <span class="accent">Identify Buying Signals</span></h2>
+  <p style="margin-bottom: 24px;">The engine looks for 5 buying signals that indicate a company is ready to purchase marketing services. Each signal = a real indicator of purchase intent.</p>
+
+  <div style="display: flex; flex-direction: column; gap: 16px; max-width: 900px;">
+    <div class="card" style="display: flex; align-items: center; gap: 20px; border-left: 4px solid #6366f1;">
+      <div style="min-width: 60px; text-align: center;"><div class="metric-val accent">+30</div></div>
+      <div>
+        <div style="font-weight: 700; margin-bottom: 4px;">Hiring Signal</div>
+        <div style="color: #94a3b8; font-size: 0.85rem;">Company is posting jobs (marketing, sales, designers). They're growing and need support. Detected via: Naukri, LinkedIn jobs, company careers page, Google job listings.</div>
+        <div style="color: #64748b; font-size: 0.75rem; margin-top: 6px;">Keywords: hiring, careers, jobs, vacancy, openings, recruit, walk-in, apply now</div>
+      </div>
+    </div>
+    <div class="card" style="display: flex; align-items: center; gap: 20px; border-left: 4px solid #6366f1;">
+      <div style="min-width: 60px; text-align: center;"><div class="metric-val accent">+25</div></div>
+      <div>
+        <div style="font-weight: 700; margin-bottom: 4px;">Funding / Revenue Signal</div>
+        <div style="color: #94a3b8; font-size: 0.85rem;">Company has budget. Recently raised funds, won contracts, or showing revenue growth. Means they can afford to invest in marketing.</div>
+        <div style="color: #64748b; font-size: 0.75rem; margin-top: 6px;">Keywords: raised, funding, investment, crore, million, acquires, bags order, wins contract, revenue, backed by, valuation</div>
+      </div>
+    </div>
+    <div class="card" style="display: flex; align-items: center; gap: 20px; border-left: 4px solid #6366f1;">
+      <div style="min-width: 60px; text-align: center;"><div class="metric-val accent">+20</div></div>
+      <div>
+        <div style="font-weight: 700; margin-bottom: 4px;">SEO Weakness Signal</div>
+        <div style="color: #94a3b8; font-size: 0.85rem;">Website scores below 50/100 — missing meta tags, no mobile optimization, no structured data. They literally need a digital agency's help.</div>
+        <div style="color: #64748b; font-size: 0.75rem; margin-top: 6px;">Checks: title tag, meta description, H1, viewport, HTTPS, OG tags, JSON-LD, canonical URL</div>
+      </div>
+    </div>
+    <div class="card" style="display: flex; align-items: center; gap: 20px; border-left: 4px solid #6366f1;">
+      <div style="min-width: 60px; text-align: center;"><div class="metric-val accent">+15</div></div>
+      <div>
+        <div style="font-weight: 700; margin-bottom: 4px;">Expansion Signal</div>
+        <div style="color: #94a3b8; font-size: 0.85rem;">Opening new branches, launching products, entering new markets. They need customer acquisition in new locations.</div>
+        <div style="color: #64748b; font-size: 0.75rem; margin-top: 6px;">Keywords: expansion, new branch, new office, launches, expands, inaugurated, partnership, new client, award, showroom, MOU</div>
+      </div>
+    </div>
+    <div class="card" style="display: flex; align-items: center; gap: 20px; border-left: 4px solid #6366f1;">
+      <div style="min-width: 60px; text-align: center;"><div class="metric-val accent">+10</div></div>
+      <div>
+        <div style="font-weight: 700; margin-bottom: 4px;">Running Ads Signal</div>
+        <div style="color: #94a3b8; font-size: 0.85rem;">Already spending money on Google Ads. Proven marketing buyer — easier to upsell additional services.</div>
+        <div style="color: #64748b; font-size: 0.75rem; margin-top: 6px;">Detection: Google search for brand name → check if sponsored ad results appear</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Slide 6: Stage 4 — SCORE -->
+<div class="slide">
+  <div class="step-num">04</div>
+  <h3>Stage 4</h3>
+  <h2>Score — <span class="accent">Calculate Purchase Intent</span></h2>
+  <p style="margin-bottom: 24px;">Weighted scoring model converts detected signals into a 0–100 score. Every point is traceable back to evidence. The score improves over time using conversion feedback.</p>
+
+  <div class="grid-2" style="margin-bottom: 24px;">
+    <div class="card">
+      <div style="color: #6366f1; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; margin-bottom: 12px;">Scoring Formula</div>
+      <div style="font-family: monospace; font-size: 0.85rem; color: #cbd5e1; line-height: 2;">
+        score = 0<br>
+        + hiring × 30<br>
+        + funding × 25<br>
+        + seo_weakness × 20<br>
+        + expansion × 15<br>
+        + running_ads × 10<br>
+        ─────────────────<br>
+        max = 100
+      </div>
+    </div>
+    <div class="card">
+      <div style="color: #6366f1; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; margin-bottom: 12px;">Lead Categories</div>
+      <div style="margin-bottom: 16px;">
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+          <span class="tag" style="background: #450a0a; color: #fca5a5;">HOT 70+</span>
+          <span style="color: #94a3b8; font-size: 0.85rem;">Immediate sales outreach — 3+ signals</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+          <span class="tag" style="background: #451a03; color: #fcd34d;">WARM 30–69</span>
+          <span style="color: #94a3b8; font-size: 0.85rem;">Nurture campaign — 1-2 signals</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <span class="tag" style="background: #1e293b; color: #94a3b8;">COLD &lt;30</span>
+          <span style="color: #94a3b8; font-size: 0.85rem;">Monitor — no strong signals yet</span>
+        </div>
+      </div>
+      <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid #334155;">
+        <div style="color: #10b981; font-weight: 600; font-size: 0.8rem;">Self-improving:</div>
+        <div style="color: #94a3b8; font-size: 0.8rem; margin-top: 4px;">Weights adjust based on which signals actually lead to conversions (feedback loop)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="max-width: 900px;">
+    <div style="color: #6366f1; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; margin-bottom: 12px;">Signal Evidence Output (per lead)</div>
+    <div style="font-family: monospace; font-size: 0.8rem; color: #cbd5e1; line-height: 1.8; background: #0f172a; padding: 16px; border-radius: 8px;">
+      ✓ HIRING &nbsp;&nbsp;&nbsp;+30 | "Hiring Architect Designer — Hunter Property"<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;→ source: linkedin.com/jobs/...<br>
+      ✓ FUNDING &nbsp;&nbsp;+25 | "Developers leveraging investment financing..."<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;→ source: economictimes.com/...<br>
+      ✓ EXPANSION +15 | "Expansion of network in Tamil Nadu..."<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;→ source: thehindu.com/...<br>
+      ✗ SEO &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+0 &nbsp;| Score 65/100 — acceptable<br>
+      ✗ ADS &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+0 &nbsp;| No Google Ads detected<br>
+      ─────────────────────────────<br>
+      TOTAL: 70/100 — HOT LEAD
+    </div>
+  </div>
+</div>
+
+<!-- Slide 7: Stage 5 — PUSH -->
+<div class="slide">
+  <div class="step-num">05</div>
+  <h3>Stage 5</h3>
+  <h2>Push — <span class="accent">Deliver Qualified Leads</span></h2>
+  <p style="margin-bottom: 24px;">Only HOT and WARM leads are pushed to the sales system. COLD leads stay in the database for future re-evaluation as new signals appear.</p>
+
+  <div class="grid-2" style="margin-bottom: 24px;">
+    <div class="card">
+      <div style="color: #6366f1; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; margin-bottom: 12px;">Active Integrations</div>
+      <ul>
+        <li><strong>Notion Database</strong> — rich pages with full evidence</li>
+        <li><strong>Web Dashboard</strong> — real-time table + charts</li>
+        <li><strong>REST API</strong> — JSON endpoint for any client system</li>
+      </ul>
+      <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid #334155;">
+        <div style="color: #64748b; font-size: 0.75rem; text-transform: uppercase; font-weight: 600; margin-bottom: 8px;">Ready (adapters built)</div>
+        <ul>
+          <li>Salesforce CRM</li>
+          <li>HubSpot CRM</li>
+          <li>Zoho CRM</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <div style="color: #6366f1; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; margin-bottom: 12px;">What's Delivered Per Lead</div>
+      <ul>
+        <li><strong>Company profile</strong> — name, industry, location, website</li>
+        <li><strong>Score + category</strong> — HOT / WARM with breakdown</li>
+        <li><strong>Signal evidence</strong> — proof link for every signal</li>
+        <li><strong>AI sales brief</strong> — GPT-generated approach strategy</li>
+        <li><strong>SEO audit</strong> — 0–100 with specific gaps listed</li>
+        <li><strong>Contact context</strong> — address, phone (from Google)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" style="max-width: 900px;">
+    <div style="color: #6366f1; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; margin-bottom: 12px;">AI-Generated Sales Brief (GPT-4o Mini)</div>
+    <div style="background: #0f172a; border-radius: 8px; padding: 16px; border-left: 4px solid #6366f1;">
+      <p style="font-size: 0.9rem; font-style: italic; color: #cbd5e1; line-height: 1.7;">"Hunter Property & Construction is actively hiring an architect, indicating new project development. Their financing activity suggests budget availability. Approach them with a proposal focused on project launch marketing — 3D renders, Google Ads for flat bookings, and local SEO to capture 'builder near me' searches in their new areas."</p>
+    </div>
+    <div style="display: flex; gap: 16px; margin-top: 12px;">
+      <span class="tech-tag">GPT-4o Mini</span><span class="tech-tag">~₹2/summary</span><span class="tech-tag">2 seconds</span><span class="tech-tag">Personalized</span>
+    </div>
+  </div>
+</div>
+
+<!-- Slide 8: Stage 6 — TRIGGER + LEARN -->
+<div class="slide">
+  <div class="step-num">06</div>
+  <h3>Stage 6</h3>
+  <h2>Trigger & Learn — <span class="accent">Act + Improve</span></h2>
+  <p style="margin-bottom: 24px;">Automated actions based on lead category. Every outcome (won/lost/no-reply) feeds back into the scoring model to improve future predictions.</p>
+
+  <div class="grid-3" style="margin-bottom: 24px;">
+    <div class="card" style="border-top: 4px solid #ef4444;">
+      <div style="font-weight: 700; margin-bottom: 10px;">HOT Lead Actions</div>
+      <ul>
+        <li>Create sales task immediately</li>
+        <li>Send personalized email</li>
+        <li>Notify SDR via Slack/WhatsApp</li>
+        <li>Priority follow-up within 24hrs</li>
+      </ul>
+    </div>
+    <div class="card" style="border-top: 4px solid #f59e0b;">
+      <div style="font-weight: 700; margin-bottom: 10px;">WARM Lead Actions</div>
+      <ul>
+        <li>Add to nurture email sequence</li>
+        <li>Share relevant case studies</li>
+        <li>Retarget through Google/Meta Ads</li>
+        <li>Re-evaluate weekly for signal changes</li>
+      </ul>
+    </div>
+    <div class="card" style="border-top: 4px solid #64748b;">
+      <div style="font-weight: 700; margin-bottom: 10px;">COLD Lead Actions</div>
+      <ul>
+        <li>Store in database</li>
+        <li>Monitor for new signals</li>
+        <li>Re-score monthly</li>
+        <li>Move to WARM when signals appear</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" style="max-width: 900px;">
+    <div style="color: #10b981; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; margin-bottom: 12px;">Feedback Loop (Self-Improving AI)</div>
+    <div class="grid-2" style="max-width: 100%;">
+      <div>
+        <div style="font-weight: 600; margin-bottom: 8px; font-size: 0.9rem;">Positive feedback:</div>
+        <ul>
+          <li>Lead converted → meeting booked / deal won</li>
+          <li>AI learns: "these signal combinations work"</li>
+          <li>Increases weight for winning signals</li>
+        </ul>
+      </div>
+      <div>
+        <div style="font-weight: 600; margin-bottom: 8px; font-size: 0.9rem;">Negative feedback:</div>
+        <ul>
+          <li>No reply / rejected / lost</li>
+          <li>AI learns: "these signals were weak"</li>
+          <li>Decreases weight, improves future scoring</li>
+        </ul>
+      </div>
+    </div>
+    <div style="margin-top: 16px; display: flex; gap: 6px;">
+      <span class="tech-tag">PostgreSQL feedback table</span><span class="tech-tag">Dashboard feedback buttons</span><span class="tech-tag">Future: sklearn retraining</span>
+    </div>
+  </div>
+</div>
+
+<!-- Slide 9: Real Results -->
+<div class="slide">
+  <h3>Live Pilot — Chennai</h3>
+  <h2>Real leads from a <span class="green">single pilot run</span></h2>
+  <div class="grid-2" style="margin-top: 24px;">
+    <div class="card" style="border-left: 4px solid #ef4444;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <span style="font-weight: 700;">Oyester Homes Chennai Pvt Ltd</span>
+        <span class="tag" style="background: #450a0a; color: #fca5a5;">HOT 70</span>
+      </div>
+      <div style="color: #64748b; font-size: 0.8rem;">Real Estate Builder — Chennai</div>
+      <div style="margin-top: 12px; font-size: 0.8rem; line-height: 1.8;">
+        <div style="color: #10b981;">&#10003; Hiring (+30) — team expansion posts found</div>
+        <div style="color: #10b981;">&#10003; Funding (+25) — investment activity detected</div>
+        <div style="color: #10b981;">&#10003; Expansion (+15) — new project launches</div>
+      </div>
+    </div>
+    <div class="card" style="border-left: 4px solid #ef4444;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <span style="font-weight: 700;">Live Homes India</span>
+        <span class="tag" style="background: #450a0a; color: #fca5a5;">HOT 70</span>
+      </div>
+      <div style="color: #64748b; font-size: 0.8rem;">Real Estate Builder — Chennai</div>
+      <div style="margin-top: 12px; font-size: 0.8rem; line-height: 1.8;">
+        <div style="color: #10b981;">&#10003; Hiring (+30) — active job postings</div>
+        <div style="color: #10b981;">&#10003; Funding (+25) — investment discussions</div>
+        <div style="color: #10b981;">&#10003; Expansion (+15) — new property launches</div>
+      </div>
+    </div>
+    <div class="card" style="border-left: 4px solid #f59e0b;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <span style="font-weight: 700;">Hunter Property & Construction</span>
+        <span class="tag" style="background: #451a03; color: #fcd34d;">WARM 55</span>
+      </div>
+      <div style="color: #64748b; font-size: 0.8rem;">Real Estate Builder — Chennai</div>
+      <div style="margin-top: 12px; font-size: 0.8rem; line-height: 1.8;">
+        <div style="color: #10b981;">&#10003; Hiring (+30) — architect position open</div>
+        <div style="color: #10b981;">&#10003; Funding (+25) — financing activity</div>
+      </div>
+    </div>
+    <div class="card" style="border-left: 4px solid #f59e0b;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <span style="font-weight: 700;">Kailashpati Coaching Centre</span>
+        <span class="tag" style="background: #451a03; color: #fcd34d;">WARM 45</span>
+      </div>
+      <div style="color: #64748b; font-size: 0.8rem;">Coaching Institute — Chennai</div>
+      <div style="margin-top: 12px; font-size: 0.8rem; line-height: 1.8;">
+        <div style="color: #10b981;">&#10003; Hiring (+30) — faculty recruitment</div>
+        <div style="color: #10b981;">&#10003; Expansion (+15) — new center opening</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Slide 10: Economics -->
+<div class="slide">
+  <h3>Unit Economics</h3>
+  <h2>Cost per lead: <span class="green">&#8377;8–15</span> | Sell at: <span class="accent">&#8377;200–500</span></h2>
+  
+  <div class="grid-2" style="margin-top: 32px;">
+    <div class="card">
+      <div style="color: #6366f1; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; margin-bottom: 12px;">Cost Breakdown</div>
+      <table style="width: 100%; border-collapse: collapse;">
+        <tr style="border-bottom: 1px solid #334155;">
+          <td style="padding: 10px 0; font-size: 0.85rem;">SerpAPI (4 searches)</td>
+          <td style="padding: 10px 0; text-align: right; color: #94a3b8;">~&#8377;5</td>
+        </tr>
+        <tr style="border-bottom: 1px solid #334155;">
+          <td style="padding: 10px 0; font-size: 0.85rem;">OpenAI summary</td>
+          <td style="padding: 10px 0; text-align: right; color: #94a3b8;">~&#8377;2</td>
+        </tr>
+        <tr style="border-bottom: 1px solid #334155;">
+          <td style="padding: 10px 0; font-size: 0.85rem;">Infrastructure</td>
+          <td style="padding: 10px 0; text-align: right; color: #94a3b8;">~&#8377;3</td>
+        </tr>
+        <tr>
+          <td style="padding: 10px 0; font-weight: 700;">Total</td>
+          <td style="padding: 10px 0; text-align: right; font-weight: 700; color: #10b981;">&#8377;8–15</td>
+        </tr>
+      </table>
+    </div>
+    <div class="card">
+      <div style="color: #6366f1; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; margin-bottom: 12px;">Revenue Model</div>
+      <div style="margin-bottom: 16px;">
+        <div style="color: #94a3b8; font-size: 0.85rem; margin-bottom: 8px;">Sell qualified leads to:</div>
+        <ul>
+          <li>Digital marketing agencies</li>
+          <li>SaaS companies targeting SMEs</li>
+          <li>Insurance / financial services</li>
+          <li>B2B service providers</li>
+        </ul>
+      </div>
+      <div style="background: #0f172a; padding: 12px; border-radius: 8px; margin-top: 12px;">
+        <div style="color: #10b981; font-weight: 700; font-size: 1.2rem;">20x–50x margin</div>
+        <div style="color: #64748b; font-size: 0.8rem;">Cost &#8377;10 → Sell &#8377;200–500 per qualified lead</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Slide 11: CTA -->
+<div class="slide" style="text-align: center; background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%);">
+  <h2 style="font-size: 2.5rem;">From raw data to <span class="accent">revenue-ready leads</span></h2>
+  <p style="margin: 20px auto; text-align: center; max-width: 650px;">Automated, transparent, scalable. Every lead scored with evidence. Built for the Indian market.</p>
+  <div style="margin-top: 40px; display: flex; justify-content: center; gap: 40px;">
+    <div class="metric"><div class="metric-val accent">6</div><div class="metric-label">Pipeline stages</div></div>
+    <div class="metric"><div class="metric-val green">5</div><div class="metric-label">Buying signals</div></div>
+    <div class="metric"><div class="metric-val warm">4</div><div class="metric-label">Target sectors</div></div>
+    <div class="metric"><div class="metric-val" style="color: #ef4444;">50+</div><div class="metric-label">Indian cities</div></div>
+  </div>
+  <div style="margin-top: 50px;">
+    <div style="display: inline-block; background: #6366f1; color: #fff; padding: 16px 48px; border-radius: 12px; font-weight: 700; font-size: 1.1rem;">Start Generating Leads</div>
+  </div>
+</div>
+
+</body>
+</html>

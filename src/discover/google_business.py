@@ -10,14 +10,13 @@ from src.core.logging import logger
 from src.core.models import Company
 
 INDUSTRIES = [
-    "manufacturing company",
-    "healthcare clinic",
-    "IT services company",
-    "logistics company",
-    "education institute",
+    "coaching institute",
+    "real estate builder",
+    "multispeciality hospital clinic",
+    "interior designer",
 ]
 
-CITIES = ["Mumbai", "Delhi", "Bangalore", "Chennai", "Hyderabad", "Pune", "Ahmedabad"]
+CITIES = ["Chennai"]
 
 SERPAPI_URL = "https://serpapi.com/search"
 
@@ -40,15 +39,32 @@ async def _search(client: httpx.AsyncClient, query: str, location: str) -> list[
         return []
 
 
+SKIP_KEYWORDS = {"corporation", "group of companies", "ltd", "limited", "pvt ltd", "tata", "reliance", "infosys"}
+
+
+def _is_enterprise(result: dict) -> bool:
+    """Skip big companies — not our target."""
+    reviews = result.get("reviews") or 0
+    if reviews > 500:
+        return True
+    name = result.get("title", "").lower()
+    # Only skip if name contains enterprise keywords AND has high reviews
+    if reviews > 200 and any(k in name for k in SKIP_KEYWORDS):
+        return True
+    return False
+
+
 def _parse(result: dict, industry: str, city: str) -> Company | None:
     name = result.get("title", "").strip()
     if not name:
+        return None
+    if _is_enterprise(result):
         return None
     website = result.get("website") or (result.get("links") or {}).get("website")
     return Company(
         name=name,
         website=website,
-        industry=industry.replace(" company", "").replace(" institute", "").title(),
+        industry=industry.replace(" company", "").replace(" institute", "").replace(" clinic", "").title(),
         location=result.get("address", city),
         source="google_maps",
         rating=result.get("rating"),
