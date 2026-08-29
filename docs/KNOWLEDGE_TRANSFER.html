@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Lead Gen — Knowledge Transfer</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0f172a;
+    --bg-alt: #131c31;
+    --panel: #1e293b;
+    --panel-2: #172136;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --dim: #64748b;
+    --accent: #6366f1;
+    --accent-soft: #312e81;
+    --accent-text: #a5b4fc;
+    --hot: #ef4444;
+    --warm: #f59e0b;
+    --cold: #38bdf8;
+    --green: #10b981;
+    --code-bg: #0b1120;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Layout */
+  .layout { display: flex; }
+  .sidebar {
+    width: 270px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    background: var(--bg-alt);
+    border-right: 1px solid var(--border);
+    padding: 28px 20px;
+  }
+  .sidebar-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; }
+  .logo-dot { width: 34px; height: 34px; border-radius: 9px; background: linear-gradient(135deg, #6366f1, #8b5cf6); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1rem; }
+  .sidebar-brand span { font-weight: 800; font-size: 1.05rem; letter-spacing: -0.02em; }
+  .sidebar-brand small { display: block; color: var(--dim); font-size: 0.68rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; }
+  .nav-group-title { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--dim); margin: 20px 0 8px; font-weight: 700; }
+  .sidebar a { display: block; color: var(--muted); text-decoration: none; font-size: 0.85rem; padding: 7px 12px; border-radius: 7px; transition: all 0.15s; font-weight: 500; }
+  .sidebar a:hover { background: var(--panel); color: var(--text); }
+
+  .content { flex: 1; min-width: 0; max-width: 960px; margin: 0 auto; padding: 60px 56px 120px; }
+
+  /* Hero */
+  .hero { background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 70%); border: 1px solid var(--border); border-radius: 18px; padding: 44px 40px; margin-bottom: 48px; position: relative; overflow: hidden; }
+  .hero::after { content: ""; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; background: radial-gradient(circle, rgba(99,102,241,0.35), transparent 70%); }
+  .eyebrow { color: var(--accent-text); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+  .hero h1 { font-size: 2.6rem; font-weight: 900; line-height: 1.1; margin: 12px 0 14px; letter-spacing: -0.03em; }
+  .hero h1 .accent { color: var(--accent-text); }
+  .hero p { color: var(--muted); font-size: 1.05rem; max-width: 640px; }
+  .hero-meta { display: flex; gap: 24px; margin-top: 26px; flex-wrap: wrap; }
+  .hero-meta div { font-size: 0.8rem; color: var(--dim); }
+  .hero-meta strong { display: block; color: var(--text); font-size: 1.15rem; font-weight: 800; }
+
+  /* Sections */
+  section { margin-bottom: 56px; scroll-margin-top: 24px; }
+  h2.section-title { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 6px; display: flex; align-items: center; gap: 12px; }
+  h2.section-title .num { font-size: 0.85rem; font-weight: 700; color: var(--accent); background: var(--accent-soft); width: 30px; height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; }
+  .section-sub { color: var(--muted); margin-bottom: 22px; font-size: 0.98rem; }
+  h3.sub { font-size: 1.05rem; font-weight: 700; margin: 26px 0 12px; color: var(--text); }
+
+  p { color: var(--muted); }
+  p.body { margin-bottom: 14px; }
+  strong.hl { color: var(--text); font-weight: 600; }
+
+  /* Cards */
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 22px 24px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card h4 { font-size: 0.95rem; font-weight: 700; margin-bottom: 6px; }
+  .card p { font-size: 0.86rem; }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; margin: 6px 0; font-size: 0.88rem; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  thead { background: var(--panel-2); }
+  th { text-align: left; padding: 11px 16px; font-weight: 700; color: var(--text); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  td { padding: 11px 16px; border-top: 1px solid var(--border); color: var(--muted); vertical-align: top; }
+  td code, p code, li code { font-family: 'JetBrains Mono', monospace; background: var(--code-bg); color: var(--accent-text); padding: 2px 6px; border-radius: 5px; font-size: 0.82em; }
+  tbody tr:hover { background: rgba(99,102,241,0.05); }
+
+  /* Pipeline flow */
+  .flow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 20px 0; }
+  .flow .node { background: var(--accent-soft); color: var(--accent-text); padding: 10px 16px; border-radius: 9px; font-weight: 600; font-size: 0.82rem; border: 1px solid #4338ca; }
+  .flow .arrow { color: var(--accent); font-weight: 700; }
+  .flow .node.learn { background: #14201c; color: #6ee7b7; border-color: #065f46; }
+
+  /* Badges */
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 6px; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+  .badge.hot { background: rgba(239,68,68,0.15); color: #fca5a5; }
+  .badge.warm { background: rgba(245,158,11,0.15); color: #fcd34d; }
+  .badge.cold { background: rgba(56,189,248,0.15); color: #7dd3fc; }
+  .badge.done { background: rgba(16,185,129,0.15); color: #6ee7b7; }
+  .badge.stub { background: rgba(148,163,184,0.15); color: #cbd5e1; }
+  .badge.todo { background: rgba(245,158,11,0.12); color: #fbbf24; }
+
+  /* Code blocks */
+  .code { background: var(--code-bg); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; line-height: 1.7; color: #cbd5e1; overflow-x: auto; margin: 12px 0; white-space: pre; }
+  .code .cm { color: #64748b; }
+  .code .kw { color: #818cf8; }
+  .code .str { color: #6ee7b7; }
+  .code-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--dim); font-weight: 700; margin: 20px 0 6px; }
+
+  /* Callouts */
+  .note { border-left: 3px solid var(--accent); background: rgba(99,102,241,0.08); padding: 14px 18px; border-radius: 0 10px 10px 0; margin: 16px 0; font-size: 0.88rem; color: #cbd5e1; }
+  .note.warn { border-color: var(--warm); background: rgba(245,158,11,0.08); }
+  .note strong { color: var(--text); }
+
+  ul.clean { list-style: none; margin: 10px 0; }
+  ul.clean li { padding: 6px 0 6px 22px; position: relative; color: var(--muted); font-size: 0.9rem; }
+  ul.clean li::before { content: ""; position: absolute; left: 2px; top: 14px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+
+  .step { display: flex; gap: 16px; margin-bottom: 8px; }
+  .step-n { flex-shrink: 0; width: 30px; height: 30px; border-radius: 8px; background: var(--accent-soft); color: var(--accent-text); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.85rem; }
+  .step-body { flex: 1; }
+  .step-body h4 { font-size: 0.98rem; margin-bottom: 2px; }
+
+  footer { border-top: 1px solid var(--border); padding-top: 24px; margin-top: 60px; color: var(--dim); font-size: 0.82rem; }
+
+  @media (max-width: 900px) {
+    .sidebar { display: none; }
+    .content { padding: 40px 24px 80px; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 2rem; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="logo-dot">AI</div>
+      <div>
+        <span>Lead Gen</span>
+        <small>Knowledge Transfer</small>
+      </div>
+    </div>
+    <div class="nav-group-title">Overview</div>
+    <a href="#intro">1 &nbsp;What This Is</a>
+    <a href="#architecture">2 &nbsp;Pipeline Architecture</a>
+    <a href="#scoring">3 &nbsp;Scoring Model</a>
+    <a href="#data">4 &nbsp;Data Layer</a>
+    <a href="#api">5 &nbsp;API &amp; Worker</a>
+    <a href="#dashboard">6 &nbsp;Dashboard</a>
+    <a href="#patterns">7 &nbsp;Extensibility</a>
+    <a href="#budget">8 &nbsp;SerpAPI Budget</a>
+    <a href="#infra">9 &nbsp;Infra / CI / Standards</a>
+    <div class="nav-group-title">Getting Started</div>
+    <a href="#setup">10 &nbsp;Setup Steps</a>
+    <a href="#run">11 &nbsp;Running Everything</a>
+    <div class="nav-group-title">Status</div>
+    <a href="#status">12 &nbsp;Current State &amp; Gaps</a>
+    <a href="#next">13 &nbsp;Next Steps</a>
+  </aside>
+
+  <!-- Content -->
+  <main class="content">
+    <div class="hero">
+      <div class="eyebrow">Complete Knowledge Transfer</div>
+      <h1>AI-Powered <span class="accent">Lead Generation Engine</span></h1>
+      <p>A budget-constrained data pipeline that turns "a city + an industry" into scored, CRM-ready sales leads for the Indian SME market.</p>
+      <div class="hero-meta">
+        <div><strong>7</strong> Pipeline stages</div>
+        <div><strong>~1,320</strong> Lines of code</div>
+        <div><strong>5</strong> PostgreSQL tables</div>
+        <div><strong>Python 3.11</strong> + React</div>
+      </div>
+    </div>
+
+    <!-- 1 -->
+    <section id="intro">
+      <h2 class="section-title"><span class="num">1</span> What This Is</h2>
+      <p class="body">An AI-powered lead generation engine targeting the <strong class="hl">Indian SME market</strong>. It discovers companies, detects "buying signals" (are they hiring? raising funds? expanding?), scores them, and pushes qualified leads into a CRM (Notion) &mdash; with a feedback loop intended to improve scoring over time.</p>
+      <div class="flow">
+        <span class="node">Discover</span><span class="arrow">&rarr;</span>
+        <span class="node">Enrich</span><span class="arrow">&rarr;</span>
+        <span class="node">Detect</span><span class="arrow">&rarr;</span>
+        <span class="node">Score</span><span class="arrow">&rarr;</span>
+        <span class="node">Push</span><span class="arrow">&rarr;</span>
+        <span class="node">Trigger</span><span class="arrow">&rarr;</span>
+        <span class="node learn">Learn</span>
+      </div>
+      <div class="grid-3" style="margin-top: 18px;">
+        <div class="card"><h4>Repository</h4><p><code>github.com/vpsathish05/ai-lead-gen</code> — private.</p></div>
+        <div class="card"><h4>Market</h4><p>Indian metros (Chennai, Mumbai) across IT &amp; Manufacturing sectors.</p></div>
+        <div class="card"><h4>Core Idea</h4><p>Use SerpAPI Google searches as a proxy for expensive LinkedIn / paid data.</p></div>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section id="architecture">
+      <h2 class="section-title"><span class="num">2</span> Pipeline Architecture</h2>
+      <p class="section-sub">Orchestrated by <code>src/pipeline.py</code> — async, budget-aware, with per-company error isolation. One bad company never crashes the run (the <code>StageResult</code> pattern).</p>
+      <table>
+        <thead><tr><th>Stage</th><th>Module</th><th>What happens</th></tr></thead>
+        <tbody>
+          <tr><td><strong class="hl">1. Discover</strong></td><td><code>discover/google_business.py</code></td><td>SerpAPI <code>google_local</code> engine searches Indian metros across industries. Filters out enterprises (skips &gt;500 reviews). ~20 companies/city.</td></tr>
+          <tr><td><strong class="hl">2a. Enrich (Free)</strong></td><td><code>enrich/seo_check.py</code></td><td>HTML SEO score 0&ndash;100: title, meta, H1, mobile, HTTPS, OpenGraph, structured data. Detects Meta Pixel. No API cost.</td></tr>
+          <tr><td><strong class="hl">2b. Enrich (Paid)</strong></td><td><code>enrich/enricher.py</code></td><td>4 SerpAPI Google searches per company: hiring, funding, expansion, ads. Returns evidence text + source URLs.</td></tr>
+          <tr><td><strong class="hl">3. Detect</strong></td><td><code>detect/signals.py</code></td><td>Converts enrichment into 5 boolean signals, each with a score contribution + evidence.</td></tr>
+          <tr><td><strong class="hl">4. Score</strong></td><td><code>score/scorer.py</code></td><td>Weighted sum (capped at 100) &rarr; <span class="badge hot">HOT</span> <span class="badge warm">WARM</span> <span class="badge cold">COLD</span>.</td></tr>
+          <tr><td><strong class="hl">4b. AI Summary</strong></td><td><code>score/ai_summary.py</code></td><td>OpenAI <code>gpt-4o-mini</code> writes a 2&ndash;3 sentence sales insight. Template fallback if no API key.</td></tr>
+          <tr><td><strong class="hl">5. Push</strong></td><td><code>push/notion.py</code></td><td>Creates rich Notion pages for HOT/WARM leads (headings, signals, AI summary, status).</td></tr>
+          <tr><td><strong class="hl">6. Trigger</strong></td><td><code>trigger/outreach.py</code></td><td>Routes leads by category; records feedback (won/lost/no_reply/meeting_booked) to DB.</td></tr>
+          <tr><td><strong class="hl">7. Learn</strong></td><td><em>not built</em></td><td>Feedback is recorded, but retraining scoring weights from win/loss data is <strong>not yet implemented</strong>.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 3 -->
+    <section id="scoring">
+      <h2 class="section-title"><span class="num">3</span> Scoring Model</h2>
+      <p class="section-sub">Weighted signal sum, capped at 100. Lives in <code>src/score/scorer.py</code> with 10 passing unit tests.</p>
+      <div class="grid-2">
+        <table>
+          <thead><tr><th>Signal</th><th>Weight</th></tr></thead>
+          <tbody>
+            <tr><td>Hiring</td><td><strong class="hl">30</strong></td></tr>
+            <tr><td>Funding</td><td><strong class="hl">25</strong></td></tr>
+            <tr><td>SEO Weakness</td><td><strong class="hl">20</strong></td></tr>
+            <tr><td>Expansion</td><td><strong class="hl">15</strong></td></tr>
+            <tr><td>Running Ads</td><td><strong class="hl">10</strong></td></tr>
+            <tr><td>LinkedIn Growth</td><td><strong class="hl">10</strong> (proportional)</td></tr>
+          </tbody>
+        </table>
+        <div class="card">
+          <h4>Thresholds</h4>
+          <p style="margin:10px 0;"><span class="badge hot">HOT</span> &nbsp;score &ge; 70</p>
+          <p style="margin:10px 0;"><span class="badge warm">WARM</span> &nbsp;score &ge; 30</p>
+          <p style="margin:10px 0;"><span class="badge cold">COLD</span> &nbsp;score &lt; 30</p>
+          <div class="note" style="margin-top:14px;">WARM was lowered to <strong>30</strong> because in the Indian SME market, a hiring signal alone (=30) is meaningful buying intent.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section id="data">
+      <h2 class="section-title"><span class="num">4</span> Data Layer</h2>
+      <p class="section-sub"><strong class="hl">PostgreSQL on Neon (cloud)</strong> — no local DB needed. Async SQLAlchemy + Pydantic v2 strict models. Alembic migrations (3 revisions applied). Upsert logic in <code>core/db_ops.py</code>.</p>
+      <table>
+        <thead><tr><th>Table</th><th>Key constraint</th><th>Dedup</th></tr></thead>
+        <tbody>
+          <tr><td><code>companies</code></td><td>UNIQUE on <code>domain</code></td><td>upsert</td></tr>
+          <tr><td><code>enriched_companies</code></td><td>UNIQUE on <code>company_id</code> (FK)</td><td>upsert</td></tr>
+          <tr><td><code>signals</code></td><td>UNIQUE on <code>company_id</code> (FK)</td><td>upsert</td></tr>
+          <tr><td><code>scored_leads</code></td><td>UNIQUE on <code>company_id</code> (FK)</td><td>upsert</td></tr>
+          <tr><td><code>feedback</code></td><td>many per company (FK)</td><td>insert</td></tr>
+        </tbody>
+      </table>
+      <p class="body" style="margin-top:12px;">Table definitions live in <code>core/tables.py</code>; Pydantic data models in <code>core/models.py</code>.</p>
+    </section>
+
+    <!-- 5 -->
+    <section id="api">
+      <h2 class="section-title"><span class="num">5</span> API &amp; Worker</h2>
+      <p class="section-sub">FastAPI app in <code>src/api/app.py</code> and <code>src/api/routes/leads.py</code>. Background jobs via Celery + Redis.</p>
+      <table>
+        <thead><tr><th>Endpoint</th><th>Method</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>/health</code></td><td>GET</td><td>Health check</td></tr>
+          <tr><td><code>/api/leads</code></td><td>GET</td><td>List leads — filter by category / industry / min_score + pagination</td></tr>
+          <tr><td><code>/api/leads/stats</code></td><td>GET</td><td>Dashboard stats — category counts, signal counts, score distribution</td></tr>
+          <tr><td><code>/api/leads/{id}</code></td><td>GET</td><td>Single lead with full enrichment, signals, score, AI summary</td></tr>
+          <tr><td><code>/api/leads/{id}/feedback</code></td><td>POST</td><td>Record conversion outcome</td></tr>
+          <tr><td><code>/api/pipeline/run</code></td><td>POST</td><td>Trigger the pipeline via Celery</td></tr>
+        </tbody>
+      </table>
+      <p class="body" style="margin-top:12px;"><strong class="hl">Worker:</strong> <code>src/worker.py</code> defines a single Celery <code>run_pipeline_task</code>, backed by Redis.</p>
+    </section>
+
+    <!-- 6 -->
+    <section id="dashboard">
+      <h2 class="section-title"><span class="num">6</span> Dashboard</h2>
+      <p class="section-sub">React + Vite + Tailwind CSS 4 + Recharts, in <code>dashboard/</code>. Light/dark theme with localStorage persistence.</p>
+      <div class="grid-2">
+        <div class="card"><h4>StatsBar</h4><p>5-card grid — total, hot, warm, cold, no-website counts.</p></div>
+        <div class="card"><h4>Charts</h4><p>Pie (category distribution), bar (signal counts), histogram (score distribution).</p></div>
+        <div class="card"><h4>NetworkGraph</h4><p>Force-directed graph: companies &harr; industries &harr; signals.</p></div>
+        <div class="card"><h4>LeadsTable</h4><p>Filterable / searchable table with signal chips + category badges.</p></div>
+        <div class="card"><h4>LeadDetail</h4><p>Slide-in panel: score, AI summary, signal evidence with source links, feedback buttons.</p></div>
+        <div class="card"><h4>Header + ThemeContext</h4><p>Brand, refresh, dark/light toggle persisted in localStorage.</p></div>
+      </div>
+      <div class="note warn">Cleanup note: two <code>ThemeContext.jsx</code> files exist (<code>src/context/ThemeContext.jsx</code> and <code>src/ThemeContext.jsx</code>) — likely a leftover duplicate worth consolidating.</div>
+    </section>
+
+    <!-- 7 -->
+    <section id="patterns">
+      <h2 class="section-title"><span class="num">7</span> Extensibility Patterns</h2>
+      <p class="section-sub">The code is built around swap-in abstractions so new sources and CRMs can be added without touching the pipeline.</p>
+      <div class="grid-2">
+        <div class="card">
+          <h4><code>DiscoverSource</code> ABC</h4>
+          <p>Each data source is independently testable. Active: <code>GoogleBusinessSource</code>. Stubs: <code>MCASource</code>, <code>UdyamSource</code>, <code>IndiaMARTSource</code>, <code>LinkedInSource</code>. See <code>discover/sources.py</code>.</p>
+        </div>
+        <div class="card">
+          <h4><code>CRMAdapter</code> ABC</h4>
+          <p>Swap/add CRMs without touching the pipeline. Active: Notion. Stubs: <code>SalesforceAdapter</code>, <code>HubSpotAdapter</code>, <code>ZohoAdapter</code>. See <code>push/crm.py</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section id="budget">
+      <h2 class="section-title"><span class="num">8</span> SerpAPI Budget</h2>
+      <p class="section-sub">The main operational constraint. Free plan = <strong class="hl">100 searches/month</strong>. Budget gate lives in <code>pipeline.py</code> via the <code>enrich_limit</code> parameter.</p>
+      <ul class="clean">
+        <li><strong>Discovery:</strong> 1 credit per industry + city.</li>
+        <li><strong>Enrichment:</strong> 2+ credits per company (only companies <em>with websites</em> get enriched).</li>
+        <li>This is why the pipeline is "budget-aware" — it's the main cost / throughput bottleneck.</li>
+      </ul>
+    </section>
+
+    <!-- 9 -->
+    <section id="infra">
+      <h2 class="section-title"><span class="num">9</span> Infra, CI &amp; Coding Standards</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h4>CI/CD &amp; Infra</h4>
+          <ul class="clean">
+            <li>GitHub Actions: lint (ruff) &rarr; type check (mypy) &rarr; test (pytest) &rarr; Docker build.</li>
+            <li>Docker Compose: <code>app + worker + redis</code> in <code>infra/docker/</code>.</li>
+            <li><code>infra/k8s/</code> exists but is empty.</li>
+            <li>Pre-commit hooks configured — run <code>pre-commit install</code> on checkout.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>Coding Standards</h4>
+          <ul class="clean">
+            <li>async/await throughout — no blocking I/O in pipeline stages.</li>
+            <li>Pydantic models between stages — no raw dicts.</li>
+            <li>Structured logging via <code>from src.core.logging import logger</code> with a <code>company=</code> field.</li>
+            <li>Secrets only in <code>.env</code> (gitignored); document new vars in <code>.env.example</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 SETUP -->
+    <section id="setup">
+      <h2 class="section-title"><span class="num">10</span> Setup Steps</h2>
+      <p class="section-sub">First-time setup from a clean clone. Backend uses <code>uv</code> (Python 3.11); dashboard uses npm.</p>
+
+      <div class="step"><div class="step-n">1</div><div class="step-body"><h4>Clone the repository</h4></div></div>
+      <div class="code"><span class="cm"># Clone and enter the project</span>
+git clone https://github.com/vpsathish05/ai-lead-gen.git
+cd ai-lead-gen</div>
+
+      <div class="step"><div class="step-n">2</div><div class="step-body"><h4>Configure environment variables</h4><p>Copy the template and fill in your keys.</p></div></div>
+      <div class="code"><span class="cm"># Windows PowerShell</span>
+Copy-Item .env.example .env
+
+<span class="cm"># macOS / Linux / WSL</span>
+cp .env.example .env</div>
+      <p class="code-label">Required keys in <code>.env</code></p>
+      <table>
+        <thead><tr><th>Variable</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>DATABASE_URL</code></td><td>Neon PostgreSQL connection (<code>postgresql+asyncpg://...</code>)</td></tr>
+          <tr><td><code>REDIS_URL</code></td><td>Redis for the Celery task queue</td></tr>
+          <tr><td><code>SERPAPI_KEY</code></td><td>Google Local + Google Search (free 100/month)</td></tr>
+          <tr><td><code>NOTION_TOKEN</code> + <code>NOTION_LEADS_DB</code></td><td>Push HOT/WARM leads as Notion pages</td></tr>
+          <tr><td><code>OPENAI_API_KEY</code> / <code>ANTHROPIC_API_KEY</code></td><td>AI summaries (optional — template fallback if empty)</td></tr>
+          <tr><td><code>SENTRY_DSN</code></td><td>Error reporting (optional)</td></tr>
+          <tr><td><code>SALESFORCE_*</code> / <code>HUBSPOT_API_KEY</code> / <code>ZOHO_*</code></td><td>CRM adapters (stubs — optional)</td></tr>
+          <tr><td><code>HOT_LEAD_THRESHOLD</code> / <code>WARM_LEAD_THRESHOLD</code></td><td>Score cutoffs (env override for tuning)</td></tr>
+        </tbody>
+      </table>
+      <div class="note warn"><strong>Never commit <code>.env</code>.</strong> It is gitignored. Add any new variable to <code>.env.example</code> (without its value) so onboarding stays reproducible.</div>
+
+      <div class="step"><div class="step-n">3</div><div class="step-body"><h4>Create the Python virtual environment &amp; install deps</h4></div></div>
+      <div class="code"><span class="cm"># Create the venv with Python 3.11</span>
+uv venv .venv --python 3.11
+
+<span class="cm"># Activate — macOS / Linux / WSL</span>
+source .venv/bin/activate
+<span class="cm"># Activate — Windows PowerShell</span>
+.venv\Scripts\Activate.ps1
+
+<span class="cm"># Install project + dev dependencies</span>
+uv pip install -e ".[dev]"</div>
+
+      <div class="step"><div class="step-n">4</div><div class="step-body"><h4>Install pre-commit hooks</h4><p>Enforces ruff + mypy before every commit.</p></div></div>
+      <div class="code">pre-commit install</div>
+
+      <div class="step"><div class="step-n">5</div><div class="step-body"><h4>Run database migrations</h4><p>Creates the 5 tables on Neon.</p></div></div>
+      <div class="code">alembic upgrade head</div>
+
+      <div class="step"><div class="step-n">6</div><div class="step-body"><h4>Install dashboard dependencies</h4></div></div>
+      <div class="code">cd dashboard
+npm install
+cd ..</div>
+    </section>
+
+    <!-- 11 RUN -->
+    <section id="run">
+      <h2 class="section-title"><span class="num">11</span> Running Everything</h2>
+      <p class="section-sub">The <code>PYTHONPATH=.</code> prefix ensures the <code>src</code> package resolves. On WSL the project path is <code>/mnt/d/S A T H I S H/AI/lead_gen</code>.</p>
+
+      <p class="code-label">API (FastAPI)</p>
+      <div class="code">PYTHONPATH=. uvicorn src.api.app:app --host 0.0.0.0 --port 8000
+<span class="cm"># → http://localhost:8000  (docs at /docs)</span></div>
+
+      <p class="code-label">Dashboard (React + Vite)</p>
+      <div class="code">cd dashboard
+npm run dev
+<span class="cm"># → http://localhost:5173</span></div>
+
+      <p class="code-label">Pipeline — standalone run (discover → enrich → score → push)</p>
+      <div class="code">PYTHONPATH=. python -m src.pipeline</div>
+
+      <p class="code-label">Background worker + Redis (via Docker Compose)</p>
+      <div class="code">cd infra/docker
+docker compose up
+<span class="cm"># brings up: app + worker + redis</span></div>
+
+      <p class="code-label">Tests, lint &amp; types</p>
+      <div class="code">pytest              <span class="cm"># scorer suite (10 tests)</span>
+ruff check .        <span class="cm"># lint</span>
+mypy src            <span class="cm"># type check</span></div>
+
+      <div class="note">On Windows PowerShell, set env-scoped commands with <code>$env:PYTHONPATH="."</code> on a separate line, since <code>VAR=value cmd</code> inline syntax is a bash-ism and won't work in PowerShell.</div>
+    </section>
+
+    <!-- 12 STATUS -->
+    <section id="status">
+      <h2 class="section-title"><span class="num">12</span> Current State &amp; Gaps</h2>
+      <p class="section-sub">Per the session log (2026-06-21) and status doc (2026-08-14).</p>
+      <div class="grid-3" style="margin-bottom:20px;">
+        <div class="card"><h4>58</h4><p>Companies in DB (Chennai + Mumbai, IT + Manufacturing)</p></div>
+        <div class="card"><h4>4 WARM · 54 COLD</h4><p>Lead breakdown at last run</p></div>
+        <div class="card"><h4>~229</h4><p>SerpAPI credits remaining at last log</p></div>
+      </div>
+
+      <h3 class="sub">Done end-to-end <span class="badge done">Done</span></h3>
+      <p class="body">All 6 active pipeline stages, FastAPI API, React dashboard, Neon DB, Docker, GitHub Actions CI, scorer tests.</p>
+
+      <h3 class="sub">Notably NOT done</h3>
+      <table>
+        <thead><tr><th>Area</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Learn / retraining — feedback collected but weights never retrained</td><td><span class="badge todo">Not built</span></td></tr>
+          <tr><td>Extra discovery sources (MCA, Udyam, IndiaMART, LinkedIn)</td><td><span class="badge stub">Stubs only</span></td></tr>
+          <tr><td>CRM adapters beyond Notion (Salesforce, HubSpot, Zoho)</td><td><span class="badge stub">Stubs only</span></td></tr>
+          <tr><td>Outreach automation (email / Slack / nurture / retargeting)</td><td><span class="badge todo">Logs only</span></td></tr>
+          <tr><td>Production readiness (auth, rate limiting, TLS, Prometheus)</td><td><span class="badge todo">Not implemented</span></td></tr>
+          <tr><td>Multi-city expansion</td><td><span class="badge todo">Hardcoded (config change)</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 13 NEXT -->
+    <section id="next">
+      <h2 class="section-title"><span class="num">13</span> Recommended Next Steps</h2>
+      <p class="section-sub">Priority order from the status doc.</p>
+      <div class="grid-2">
+        <ul class="clean">
+          <li>Auth + rate limiting — protect the API before going live.</li>
+          <li>Multi-city expansion — config change to unlock more leads.</li>
+          <li>Slack notification for HOT leads — quick win, immediate value.</li>
+          <li>Integration tests — prevent regressions as the system grows.</li>
+          <li>CI/CD deploy pipeline — staging + automated deploys.</li>
+        </ul>
+        <ul class="clean">
+          <li>Salesforce / HubSpot adapter — unlock paid CRM users.</li>
+          <li>Email outreach (SendGrid) — automate HOT lead follow-up.</li>
+          <li>ML feedback retraining — improve scoring accuracy over time.</li>
+          <li>Monitoring + alerting — Prometheus, Sentry, budget alerts.</li>
+          <li>Kubernetes / cloud deploy — auto-scaling, health probes.</li>
+        </ul>
+      </div>
+      <div class="note" style="margin-top:20px;"><strong>Mental model:</strong> a budget-constrained data pipeline that turns "a city + an industry" into scored, CRM-ready sales leads. The clever bits are signal detection (SerpAPI as a proxy for paid data) and India-tuned scoring (hiring alone = WARM). The biggest gap between vision and reality is the <strong>Learn stage</strong> — feedback is recorded but the loop isn't yet closed into retraining.</div>
+    </section>
+
+    <footer>
+      AI Lead Gen — Knowledge Transfer &nbsp;·&nbsp; Generated from <code>docs/</code>, <code>.kiro/steering/</code>, <code>README.md</code> and source (29 files, ~1,320 LOC). &nbsp;·&nbsp; Private — @vpsathish05
+    </footer>
+  </main>
+</div>
+</body>
+</html>
