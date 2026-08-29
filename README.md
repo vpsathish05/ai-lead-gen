@@ -1,6 +1,32 @@
 # AI Lead Gen — India
 
-AI-powered lead generation engine that discovers, enriches, scores, and pushes qualified leads for the Indian market.
+AI-powered lead generation engine that discovers, enriches, scores, and pushes qualified leads for the Indian SME market.
+
+> **Mental model:** a budget-constrained data pipeline that turns "a city + an industry" into scored, CRM-ready sales leads. The clever bits are *signal detection* (SerpAPI Google searches used as a proxy for expensive LinkedIn/paid data) and *India-tuned scoring* (a hiring signal alone is enough to mark a lead WARM).
+
+> 📄 A styled, standalone version of this knowledge transfer lives in [`docs/KNOWLEDGE_TRANSFER.html`](docs/KNOWLEDGE_TRANSFER.html) — open it in a browser for the full walkthrough.
+
+---
+
+## Table of Contents
+
+- [Pipeline](#pipeline)
+- [Architecture Detail](#architecture-detail)
+- [Scoring Model](#scoring-model)
+- [Data Layer](#data-layer)
+- [API & Worker](#api--worker)
+- [Dashboard](#dashboard)
+- [Extensibility Patterns](#extensibility-patterns)
+- [SerpAPI Budget](#serpapi-budget)
+- [Project Layout](#project-layout)
+- [Quick Start](#quick-start)
+- [Running Everything](#running-everything)
+- [Environment Variables](#environment-variables)
+- [Coding Standards](#coding-standards)
+- [Current Status & Gaps](#current-status--gaps)
+- [Tech Stack](#tech-stack)
+
+---
 
 ## Pipeline
 
@@ -16,7 +42,132 @@ Discover → Enrich → Detect → Score → Push → Trigger → Learn
 | Score | Weighted scoring → HOT (70+) / WARM (30-69) / COLD (<30) |
 | Push | Notion (active), Salesforce/HubSpot/Zoho (stubs) |
 | Trigger | Outreach automation based on lead category |
-| Learn | Feedback loop (won/lost) retrains scoring model |
+| Learn | Feedback loop (won/lost) retrains scoring model *(not yet built)* |
+
+---
+
+## Architecture Detail
+
+Orchestrated by `src/pipeline.py` — **async, budget-aware** (`enrich_limit`), with **per-company error isolation** (the `StageResult` pattern means one bad company never crashes a run).
+
+| Stage | Module | What happens |
+|-------|--------|--------------|
+| **1. Discover** | `src/discover/google_business.py` | SerpAPI `google_local` engine searches Indian metros across industries. Filters out enterprises (skips >500 reviews). ~20 companies/city. |
+| **2a. Enrich (Free)** | `src/enrich/seo_check.py` | HTML SEO score 0–100: title, meta, H1, mobile, HTTPS, OpenGraph, structured data. Detects Meta Pixel. No API cost. |
+| **2b. Enrich (Paid)** | `src/enrich/enricher.py` | 4 SerpAPI Google searches per company: hiring, funding, expansion, ads. Returns evidence text + source URLs. |
+| **3. Detect** | `src/detect/signals.py` | Converts enrichment into 5 boolean signals, each with a score contribution + evidence. |
+| **4. Score** | `src/score/scorer.py` | Weighted sum (capped at 100) → HOT / WARM / COLD. |
+| **4b. AI Summary** | `src/score/ai_summary.py` | OpenAI `gpt-4o-mini` writes a 2–3 sentence sales insight. Template fallback if no API key. |
+| **5. Push** | `src/push/notion.py` | Creates rich Notion pages for HOT/WARM leads (headings, signals, AI summary, status). |
+| **6. Trigger** | `src/trigger/outreach.py` | Routes leads by category; records feedback (won/lost/no_reply/meeting_booked) to DB. |
+| **7. Learn** | *not built* | Feedback is recorded, but retraining scoring weights from win/loss data is not yet implemented. |
+
+---
+
+## Scoring Model
+
+Weighted signal sum, capped at 100. Lives in `src/score/scorer.py` (10 passing unit tests).
+
+| Signal | Weight |
+|--------|--------|
+| Hiring | 30 |
+| Funding | 25 |
+| SEO Weakness | 20 |
+| Expansion | 15 |
+| Running Ads | 10 |
+| LinkedIn Growth | 10 (proportional) |
+
+**Thresholds:** `HOT ≥ 70` · `WARM ≥ 30` · `COLD < 30`
+
+> WARM was lowered to 30 because in the Indian SME market, a hiring signal alone (=30) is meaningful buying intent.
+
+---
+
+## Data Layer
+
+**PostgreSQL on Neon (cloud)** — no local DB needed. Async SQLAlchemy + Pydantic v2 strict models. Alembic migrations (3 revisions). Upsert logic in `src/core/db_ops.py`; table definitions in `src/core/tables.py`; data models in `src/core/models.py`.
+
+| Table | Key constraint | Dedup |
+|-------|---------------|-------|
+| `companies` | UNIQUE on `domain` | upsert |
+| `enriched_companies` | UNIQUE on `company_id` (FK) | upsert |
+| `signals` | UNIQUE on `company_id` (FK) | upsert |
+| `scored_leads` | UNIQUE on `company_id` (FK) | upsert |
+| `feedback` | many per company (FK) | insert |
+
+---
+
+## API & Worker
+
+FastAPI app in `src/api/app.py` + `src/api/routes/leads.py`. Background jobs via Celery + Redis (`src/worker.py`).
+
+| Endpoint | Method | Purpose |
+|----------|--------|---------|
+| `/health` | GET | Health check |
+| `/api/leads` | GET | List leads — filter by category / industry / min_score + pagination |
+| `/api/leads/stats` | GET | Dashboard stats — category counts, signal counts, score distribution |
+| `/api/leads/{id}` | GET | Single lead with full enrichment, signals, score, AI summary |
+| `/api/leads/{id}/feedback` | POST | Record conversion outcome |
+| `/api/pipeline/run` | POST | Trigger the pipeline via Celery |
+
+---
+
+## Dashboard
+
+React + Vite + Tailwind CSS 4 + Recharts, in `dashboard/`. Light/dark theme with localStorage persistence.
+
+| Component | What it does |
+|-----------|--------------|
+| StatsBar | 5-card grid — total, hot, warm, cold, no-website counts |
+| Charts | Pie (category distribution), bar (signal counts), histogram (score distribution) |
+| NetworkGraph | Force-directed graph: companies ↔ industries ↔ signals |
+| LeadsTable | Filterable / searchable table with signal chips + category badges |
+| LeadDetail | Slide-in panel: score, AI summary, signal evidence with source links, feedback buttons |
+| Header + ThemeContext | Brand, refresh, dark/light toggle persisted in localStorage |
+
+---
+
+## Extensibility Patterns
+
+Built around swap-in abstractions so new sources/CRMs can be added without touching the pipeline.
+
+- **`DiscoverSource` ABC** (`src/discover/sources.py`) — each source is independently testable. Active: `GoogleBusinessSource`. Stubs: `MCASource`, `UdyamSource`, `IndiaMARTSource`, `LinkedInSource`.
+- **`CRMAdapter` ABC** (`src/push/crm.py`) — swap/add CRMs without touching the pipeline. Active: Notion. Stubs: `SalesforceAdapter`, `HubSpotAdapter`, `ZohoAdapter`.
+
+---
+
+## SerpAPI Budget
+
+The main operational constraint. Free plan = **100 searches/month**. Budget gate lives in `pipeline.py` via `enrich_limit`.
+
+- **Discovery:** 1 credit per industry + city
+- **Enrichment:** 2+ credits per company (only companies *with websites* get enriched)
+
+---
+
+## Project Layout
+
+```
+src/
+  api/            FastAPI app + routes (/leads, /stats, /feedback)
+  core/           config, models, db, db_ops (upserts), logging, tables
+  discover/       Google Business via SerpAPI (google_local engine)
+  enrich/         hiring + funding signal detection + SEO check
+  detect/         5 buying signals
+  score/          weighted scoring + AI summary
+  push/           Notion adapter (active) + CRM stubs
+  trigger/        outreach automation + feedback loop (DB write)
+  pipeline.py     orchestrates all stages, budget-aware
+  worker.py       Celery task definitions
+dashboard/        React + Vite + Tailwind + Recharts (light/dark theme)
+infra/docker/     Dockerfile, docker-compose.yml (redis + app + worker)
+migrations/       Alembic (5 tables)
+tests/            pytest (scorer tests passing)
+docs/             PROJECT_STATUS.md, KNOWLEDGE_TRANSFER.html, presentation.html
+.github/          CI workflow (lint → mypy → pytest → docker build)
+```
+
+---
 
 ## Quick Start
 
@@ -35,24 +186,86 @@ pre-commit install
 # Database
 alembic upgrade head
 
-# Run API
-PYTHONPATH=. uvicorn src.api.app:app --host 0.0.0.0 --port 8000
-
-# Run Dashboard
-cd dashboard && npm install && npm run dev
-# → http://localhost:5173
-
-# Run Pipeline (discovers + enriches + scores + pushes)
-PYTHONPATH=. python -m src.pipeline
+# Dashboard deps
+cd dashboard && npm install && cd ..
 ```
 
-## Dashboard
+---
 
-Professional React dashboard with:
-- Lead table with HOT/WARM/COLD filters and search
-- Score distribution, signal breakdown, category funnel charts
-- Lead detail panel with AI summary and feedback buttons
-- Light/dark theme toggle
+## Running Everything
+
+```bash
+# API
+PYTHONPATH=. uvicorn src.api.app:app --host 0.0.0.0 --port 8000
+# → http://localhost:8000  (docs at /docs)
+
+# Dashboard
+cd dashboard && npm run dev
+# → http://localhost:5173
+
+# Pipeline (standalone: discover + enrich + score + push)
+PYTHONPATH=. python -m src.pipeline
+
+# Worker + Redis (Docker Compose)
+cd infra/docker && docker compose up
+
+# Tests / lint / types
+pytest
+ruff check .
+mypy src
+```
+
+> On Windows PowerShell, `VAR=value cmd` is a bash-ism — set `$env:PYTHONPATH="."` on its own line instead.
+
+---
+
+## Environment Variables
+
+See `.env.example` for all required keys:
+
+| Variable | Purpose |
+|----------|---------|
+| `DATABASE_URL` | Neon PostgreSQL connection (`postgresql+asyncpg://...`) |
+| `REDIS_URL` | Redis for the Celery task queue |
+| `SERPAPI_KEY` | Google Local + Google Search (free 100/month) |
+| `NOTION_TOKEN` + `NOTION_LEADS_DB` | Push HOT/WARM leads as Notion pages |
+| `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` | AI summaries (optional — template fallback if empty) |
+| `SENTRY_DSN` | Error reporting (optional) |
+| `SALESFORCE_*` / `HUBSPOT_API_KEY` / `ZOHO_*` | CRM adapters (stubs — optional) |
+| `HOT_LEAD_THRESHOLD` / `WARM_LEAD_THRESHOLD` | Score cutoffs (env override for tuning) |
+
+> **Never commit `.env`** — it is gitignored. Add new variables to `.env.example` (without values) to keep onboarding reproducible.
+
+---
+
+## Coding Standards
+
+- async/await throughout — no blocking I/O in pipeline stages
+- Pydantic models between stages — no raw dicts
+- Structured logging via `from src.core.logging import logger` with a `company=` field
+- Secrets only in `.env`; document new vars in `.env.example`
+- Ruff + mypy must pass before merge; run `pre-commit install` on first checkout
+
+---
+
+## Current Status & Gaps
+
+**Done end-to-end:** all 6 active pipeline stages, FastAPI API, React dashboard, Neon DB, Docker, GitHub Actions CI, scorer tests. Last run: 58 companies (Chennai + Mumbai, IT + Manufacturing), 4 WARM / 54 COLD.
+
+**Not yet built:**
+
+| Area | Status |
+|------|--------|
+| Learn / retraining — feedback collected but weights never retrained | Not built |
+| Extra discovery sources (MCA, Udyam, IndiaMART, LinkedIn) | Stubs only |
+| CRM adapters beyond Notion (Salesforce, HubSpot, Zoho) | Stubs only |
+| Outreach automation (email / Slack / nurture / retargeting) | Logs only |
+| Production readiness (auth, rate limiting, TLS, Prometheus) | Not implemented |
+| Multi-city expansion | Hardcoded (config change) |
+
+**Recommended next steps (priority order):** auth + rate limiting → multi-city expansion → Slack alerts for HOT leads → integration tests → CI/CD deploy → Salesforce/HubSpot adapter → email outreach → ML retraining → monitoring/alerting → Kubernetes deploy.
+
+---
 
 ## Tech Stack
 
@@ -65,13 +278,7 @@ Professional React dashboard with:
 | Push | Notion API, CRM adapters |
 | CI | GitHub Actions, Ruff, mypy, pytest |
 
-## Environment Variables
-
-See `.env.example` for all required keys:
-- `DATABASE_URL` — Neon PostgreSQL connection
-- `SERPAPI_KEY` — Google search (free 100/month)
-- `NOTION_TOKEN` + `NOTION_LEADS_DB` — Lead push
-- `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` — AI summaries (future)
+---
 
 ## License
 
