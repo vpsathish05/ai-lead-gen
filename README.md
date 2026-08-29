@@ -12,6 +12,7 @@ AI-powered lead generation engine that discovers, enriches, scores, and pushes q
 
 - [Pipeline](#pipeline)
 - [Architecture Detail](#architecture-detail)
+- [Real-World Example (End-to-End Walkthrough)](#real-world-example-end-to-end-walkthrough)
 - [Scoring Model](#scoring-model)
 - [Data Layer](#data-layer)
 - [API & Worker](#api--worker)
@@ -61,6 +62,99 @@ Orchestrated by `src/pipeline.py` — **async, budget-aware** (`enrich_limit`), 
 | **5. Push** | `src/push/notion.py` | Creates rich Notion pages for HOT/WARM leads (headings, signals, AI summary, status). |
 | **6. Trigger** | `src/trigger/outreach.py` | Routes leads by category; records feedback (won/lost/no_reply/meeting_booked) to DB. |
 | **7. Learn** | *not built* | Feedback is recorded, but retraining scoring weights from win/loss data is not yet implemented. |
+
+---
+
+## Real-World Example (End-to-End Walkthrough)
+
+Here's a single company flowing through the entire pipeline. Say the operator runs the pipeline for **industry = "software company", city = "Chennai"**.
+
+```bash
+PYTHONPATH=. python -m src.pipeline
+```
+
+### Stage 1 — Discover
+SerpAPI `google_local` returns Chennai software companies. One result:
+
+```json
+{
+  "name": "Zappian Technologies",
+  "website": "https://zappiantech.com",
+  "industry": "software company",
+  "location": "Chennai, Tamil Nadu",
+  "rating": 4.6,
+  "reviews": 38,
+  "source": "google_local"
+}
+```
+> ✅ Kept — 38 reviews is under the 500-review enterprise cutoff, so it's treated as an SME lead. Upserted into `companies` (dedup on `domain` = `zappiantech.com`).
+
+### Stage 2a — Enrich (Free, SEO)
+`seo_check.py` fetches the homepage HTML and scores it:
+
+```json
+{ "seo_score": 41, "mobile_friendly": false, "has_meta_pixel": true }
+```
+> Score 41 (< 50) → an **SEO weakness** exists. Meta Pixel present → they run ads.
+
+### Stage 2b — Enrich (Paid, SerpAPI Google Search)
+4 targeted searches return evidence:
+
+```json
+{
+  "is_hiring": true,
+  "hiring_evidence": "3 open roles on LinkedIn: 'Senior React Developer', 'DevOps Engineer'...",
+  "hiring_url": "https://linkedin.com/jobs/zappian-technologies",
+  "is_funded": false,
+  "funding_evidence": "No funding/contract news found",
+  "is_expanding": true,
+  "expansion_evidence": "Press: 'Zappian opens second office in Coimbatore'",
+  "expansion_url": "https://newssite.in/zappian-coimbatore-office",
+  "running_ads": true,
+  "ads_evidence": "Meta Pixel detected + Google Ads snippet found",
+  "seo_evidence": "Weak title tag, no structured data, not mobile-friendly"
+}
+```
+
+### Stage 3 — Detect
+`detect()` converts enrichment into 5 boolean signals with score contributions:
+
+| Signal | Triggered? | Contribution | Evidence |
+|--------|:---:|:---:|----------|
+| hiring | ✅ | **30** | 3 open engineering roles on LinkedIn |
+| funding | ❌ | 0 | No funding/contract news found |
+| expansion | ✅ | **15** | New office in Coimbatore |
+| seo_weakness | ✅ | **20** | SEO score 41 (< 50) |
+| running_ads | ✅ | **10** | Meta Pixel + Google Ads detected |
+
+### Stage 4 — Score
+Weighted sum: `30 + 0 + 15 + 20 + 10 = 75` (capped at 100).
+
+```
+75 ≥ 70  →  category = HOT 🔥
+```
+
+### Stage 4b — AI Summary
+`gpt-4o-mini` (or template fallback) writes the sales insight:
+
+> *"Zappian Technologies is actively hiring engineers and just opened a second office in Coimbatore — clear growth signals. Their weak website SEO (score 41) is a concrete pain point you can lead with. They already spend on ads, so budget exists. Reach out now."*
+
+### Stage 5 — Push
+Because it's HOT, a rich **Notion page** is created with the score, category badge, each signal with its evidence + source link, and the AI summary. Written to `scored_leads` (upsert on `company_id`).
+
+### Stage 6 — Trigger
+The lead is routed by category. HOT → high-priority outreach action *(currently logs; SendGrid/Slack are planned)*.
+
+### Stage 7 — Learn (feedback loop)
+Later, the sales rep marks the outcome from the dashboard:
+
+```http
+POST /api/leads/{id}/feedback
+{ "outcome": "meeting_booked" }
+```
+> Written to the `feedback` table. Today this data is collected for analysis; the future retraining step will use win/loss outcomes to adjust the scoring weights.
+
+**Net result:** one SerpAPI Google Local search + a handful of enrichment searches turned an unknown business name into a **HOT, CRM-ready lead** with a ready-to-send sales angle — all within the free-tier budget.
 
 ---
 
