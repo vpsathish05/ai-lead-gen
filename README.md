@@ -261,6 +261,102 @@ docs/             PROJECT_STATUS.md, KNOWLEDGE_TRANSFER.html, presentation.html
 .github/          CI workflow (lint → mypy → pytest → docker build)
 ```
 
+### File-by-File Reference
+
+Every source file, what it does, and the key symbols inside it — so a new developer knows exactly where to look.
+
+**`src/` root**
+
+| File | Responsibility | Key symbols |
+|------|----------------|-------------|
+| `pipeline.py` | The orchestrator. Loops over discovery sources, applies the budget gate, and runs each company through enrich → detect → score → summary → push → trigger. Never crashes on one bad company. | `run_pipeline(enrich_limit=20)`, `_process_company()`, `_domain()` |
+| `worker.py` | Celery task wrapper so the pipeline can be triggered async via the API. | `run_pipeline_task` |
+
+**`src/core/` — shared foundation (no business logic)**
+
+| File | Responsibility | Key symbols |
+|------|----------------|-------------|
+| `config.py` | Loads all settings/secrets from `.env` via Pydantic Settings. Single source of truth for thresholds & API keys. | `Settings`, `settings` (singleton) |
+| `models.py` | Pydantic v2 data shapes passed between stages. **Read this first** to understand the data flow. | `Company`, `EnrichedCompany`, `Signals`, `SignalEvidence`, `ScoredLead`, `LeadCategory`, `StageResult` |
+| `tables.py` | SQLAlchemy ORM table definitions (the 5 DB tables). | `CompanyRow`, `EnrichedCompanyRow`, `SignalsRow`, `ScoredLeadRow`, `FeedbackRow` |
+| `database.py` | Async SQLAlchemy engine + session factory. | `Base`, `AsyncSessionLocal`, `get_db()` |
+| `db_ops.py` | All DB writes — idempotent upserts (dedup) + feedback insert. | `upsert_company`, `upsert_enriched`, `upsert_signals`, `upsert_scored_lead`, `insert_feedback` |
+| `logging.py` | Structured JSON logging setup (structlog). | `configure_logging()`, `logger` |
+
+**`src/discover/` — Stage 1**
+
+| File | Responsibility | Key symbols |
+|------|----------------|-------------|
+| `sources.py` | `DiscoverSource` ABC + the registry of sources the pipeline iterates. Only Google is implemented; the rest raise `NotImplementedError`. | `DiscoverSource`, `GoogleBusinessSource`, `MCASource`/`UdyamSource`/`IndiaMARTSource`/`LinkedInSource` (stubs), `SOURCES` |
+| `google_business.py` | Actual SerpAPI `google_local` calls. Holds the hardcoded `INDUSTRIES` + `CITIES`, filters out enterprises, parses results into `Company`. | `fetch_google_businesses()`, `_search()`, `_is_enterprise()`, `_parse()`, `INDUSTRIES`, `CITIES` |
+
+**`src/enrich/` — Stage 2**
+
+| File | Responsibility | Key symbols |
+|------|----------------|-------------|
+| `seo_check.py` | Free HTML-based SEO scoring (0–100) + Meta Pixel detection. Always runs. | `check_seo()` |
+| `enricher.py` | Paid SerpAPI enrichment — 4 Google searches (hiring, funding, expansion, ads). Skips SerpAPI if no website or no budget. | `enrich()`, `EnrichResult`, `_google_search()`, `_detect_hiring/_funding/_expansion/_ads()` |
+
+**`src/detect/` — Stage 3**
+
+| File | Responsibility | Key symbols |
+|------|----------------|-------------|
+| `signals.py` | Turns `EnrichResult` into 5 boolean `Signals` + `SignalEvidence` (with score contribution + source URL). | `detect()` |
+
+**`src/score/` — Stage 4**
+
+| File | Responsibility | Key symbols |
+|------|----------------|-------------|
+| `scorer.py` | Applies `WEIGHTS`, caps at 100, assigns HOT/WARM/COLD using thresholds from config. | `score()`, `WEIGHTS`, `_ai_summary()` (template fallback) |
+| `ai_summary.py` | OpenAI `gpt-4o-mini` sales-insight generator; template fallback when no API key. | `generate_summary()`, `_fallback()` |
+
+**`src/push/` — Stage 5**
+
+| File | Responsibility | Key symbols |
+|------|----------------|-------------|
+| `notion.py` | Creates rich Notion pages for HOT/WARM leads. | `push_to_notion()`, `_heading/_text/_divider()` |
+| `crm.py` | `CRMAdapter` ABC + the dispatch that routes leads. Salesforce/HubSpot/Zoho are stubs. | `CRMAdapter`, `SalesforceAdapter`/`HubSpotAdapter`/`ZohoAdapter`, `push_lead()` |
+
+**`src/trigger/` — Stage 6**
+
+| File | Responsibility | Key symbols |
+|------|----------------|-------------|
+| `outreach.py` | Routes leads by category (currently logs) and records feedback to DB (the Learn hook). | `trigger()`, `_hot/_warm/_cold_actions()`, `record_feedback()` |
+
+**`src/api/` — HTTP layer**
+
+| File | Responsibility | Key symbols |
+|------|----------------|-------------|
+| `app.py` | FastAPI app, health check, and the pipeline-trigger endpoint. | `health()`, `trigger_pipeline()` |
+| `routes/leads.py` | All `/api/leads*` endpoints — list, stats, detail, feedback. | `list_leads()`, `stats()`, `get_lead()`, `feedback()`, `_lead_dict()` |
+
+**`dashboard/src/` — React frontend**
+
+| Path | Responsibility |
+|------|----------------|
+| `main.jsx` / `App.jsx` | App entry + root layout / data fetching. |
+| `api.js` | Fetch wrapper for the backend `/api/leads*` endpoints. |
+| `components/StatsBar.jsx` | 5-card summary grid. |
+| `components/Charts.jsx` | Pie + bar + histogram (Recharts). |
+| `components/NetworkGraph.jsx` | Force-directed companies ↔ industries ↔ signals graph. |
+| `components/LeadsTable.jsx` | Filterable/searchable lead table. |
+| `components/LeadDetail.jsx` | Slide-in detail panel + feedback buttons. |
+| `components/Header.jsx` | Brand, refresh, theme toggle. |
+| `context/ThemeContext.jsx` | Light/dark theme provider (localStorage). *(Note: a duplicate `src/ThemeContext.jsx` exists — safe to consolidate.)* |
+
+**Project root / config**
+
+| File | Responsibility |
+|------|----------------|
+| `pyproject.toml` | Python deps (prod + dev), ruff & mypy config. |
+| `alembic.ini` + `migrations/` | DB migration config + 3 revision scripts. |
+| `.env` / `.env.example` | Secrets (gitignored) / onboarding template. |
+| `.pre-commit-config.yaml` | ruff + mypy pre-commit hooks. |
+| `infra/docker/` | `Dockerfile` + `docker-compose.yml` (app + worker + redis). |
+| `.github/workflows/ci.yml` | CI: lint → mypy → pytest → docker build. |
+
+> **Where to start reading:** `core/models.py` (data shapes) → `pipeline.py` (the flow) → then whichever stage you're touching.
+
 ---
 
 ## Quick Start
